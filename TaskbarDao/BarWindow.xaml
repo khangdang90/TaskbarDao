@@ -3,6 +3,160 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="TaskbarDao" WindowStyle="None" ResizeMode="NoResize" AllowsTransparency="True"
         Background="Transparent" ShowInTaskbar="False" ShowActivated="False" Topmost="True"
-        UseLayoutRounding="True" FontFamily="Segoe UI Variable Text, Segoe UI" FontSize="12">
-  <Border Background="#E61C1F26" CornerRadius="14" Margin="8,4"/>
+        UseLayoutRounding="True" FontFamily="Segoe UI Variable Text, Segoe UI" FontSize="12"
+        Foreground="#F2F4F8">
+  <Window.Resources>
+    <SolidColorBrush x:Key="Muted" Color="#A9B1C0"/>
+    <FontFamily x:Key="Glyphs">Segoe Fluent Icons, Segoe MDL2 Assets</FontFamily>
+
+    <Style x:Key="Island" TargetType="Border">
+      <Setter Property="Background" Value="#E61C1F26"/>
+      <Setter Property="BorderBrush" Value="#26FFFFFF"/>
+      <Setter Property="BorderThickness" Value="1"/>
+      <Setter Property="CornerRadius" Value="14"/>
+      <Setter Property="Padding" Value="6,0"/>
+      <Setter Property="Height" Value="46"/>
+    </Style>
+
+    <Style x:Key="Btn" TargetType="Button">
+      <Setter Property="Foreground" Value="#F2F4F8"/>
+      <Setter Property="Background" Value="Transparent"/>
+      <Setter Property="Padding" Value="8,0"/>
+      <Setter Property="Height" Value="36"/>
+      <Setter Property="MinWidth" Value="34"/>
+      <Setter Property="Focusable" Value="False"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Button">
+            <Border x:Name="Bg" Background="{TemplateBinding Background}" CornerRadius="9" Padding="{TemplateBinding Padding}">
+              <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Bg" Property="Background" Value="#22FFFFFF"/></Trigger>
+              <Trigger Property="IsPressed" Value="True"><Setter TargetName="Bg" Property="Background" Value="#38FFFFFF"/></Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <Style x:Key="GlyphBtn" TargetType="Button" BasedOn="{StaticResource Btn}">
+      <Setter Property="FontFamily" Value="{StaticResource Glyphs}"/>
+      <Setter Property="FontSize" Value="15"/>
+    </Style>
+    <Style x:Key="MediaBtn" TargetType="Button" BasedOn="{StaticResource GlyphBtn}">
+      <Setter Property="FontSize" Value="12"/>
+      <Setter Property="MinWidth" Value="26"/>
+      <Setter Property="Padding" Value="4,0"/>
+    </Style>
+    <Style x:Key="Sep" TargetType="Border">
+      <Setter Property="Width" Value="1"/>
+      <Setter Property="Height" Value="22"/>
+      <Setter Property="Margin" Value="5,0"/>
+      <Setter Property="Background" Value="#26FFFFFF"/>
+    </Style>
+  </Window.Resources>
+
+  <Grid Margin="8,2,8,8">
+    <Grid.ColumnDefinitions>
+      <ColumnDefinition Width="Auto"/>
+      <ColumnDefinition Width="*"/>
+      <ColumnDefinition Width="Auto"/>
+    </Grid.ColumnDefinitions>
+
+    <!-- ĐẢO TRÁI: Start, tìm kiếm, desktop ảo, nhạc -->
+    <Border Style="{StaticResource Island}" MouseRightButtonUp="Island_RightClick">
+      <StackPanel Orientation="Horizontal">
+        <Button Style="{StaticResource Btn}" Click="Start_Click" ToolTip="Start" AutomationProperties.Name="Start">
+          <Path x:Name="Logo" Width="16" Height="16" Stretch="Fill"
+                Data="M0,0 H7 V7 H0 Z M9,0 H16 V7 H9 Z M0,9 H7 V16 H0 Z M9,9 H16 V16 H9 Z"/>
+        </Button>
+        <Button Style="{StaticResource GlyphBtn}" Click="Search_Click" Content="&#xE721;" ToolTip="Tìm kiếm" AutomationProperties.Name="Tìm kiếm"/>
+        <StackPanel x:Name="Desktops" Orientation="Horizontal"/>
+        <StackPanel x:Name="MediaPanel" Orientation="Horizontal" Visibility="Collapsed">
+          <Border Style="{StaticResource Sep}"/>
+          <TextBlock x:Name="MediaTitle" MaxWidth="130" Margin="4,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+          <Button Style="{StaticResource MediaBtn}" Tag="prev" Click="Media_Click" Content="&#xE892;" ToolTip="Bài trước" AutomationProperties.Name="Bài trước"/>
+          <Button x:Name="PlayButton" Style="{StaticResource MediaBtn}" Tag="toggle" Click="Media_Click" ToolTip="Phát / dừng" AutomationProperties.Name="Phát hoặc dừng"/>
+          <Button Style="{StaticResource MediaBtn}" Tag="next" Click="Media_Click" Content="&#xE893;" ToolTip="Bài sau" AutomationProperties.Name="Bài sau"/>
+        </StackPanel>
+      </StackPanel>
+    </Border>
+
+    <!-- ĐẢO GIỮA: nhóm app ghim, rồi cửa sổ đang mở -->
+    <Border Grid.Column="1" Style="{StaticResource Island}" HorizontalAlignment="Center" Margin="10,0" MouseRightButtonUp="Island_RightClick">
+      <DockPanel>
+        <StackPanel x:Name="Groups" DockPanel.Dock="Left" Orientation="Horizontal"/>
+        <Border x:Name="GroupSep" DockPanel.Dock="Left" Style="{StaticResource Sep}"/>
+        <ScrollViewer x:Name="WindowScroll" HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Disabled"
+                      PreviewMouseWheel="Windows_Wheel" Focusable="False">
+          <ItemsControl x:Name="WindowItems" Focusable="False">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate><StackPanel Orientation="Horizontal"/></ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate>
+                <Button x:Name="B" Style="{StaticResource Btn}" Width="42" Padding="0" Margin="1,0" Click="Window_Click"
+                        MouseRightButtonUp="Window_RightClick" ToolTip="{Binding Title}" AutomationProperties.Name="{Binding Title}">
+                  <Grid Width="42" Height="36">
+                    <TextBlock x:Name="NoIcon" Text="&#xE737;" FontFamily="{StaticResource Glyphs}" FontSize="18"
+                               HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Collapsed"/>
+                    <Image Source="{Binding Icon}" Width="22" Height="22" Margin="0,0,0,3" RenderOptions.BitmapScalingMode="HighQuality"/>
+                    <Border x:Name="Mark" Width="5" Height="3" CornerRadius="1.5" Background="#80FFFFFF"
+                            HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,1"/>
+                  </Grid>
+                </Button>
+                <DataTemplate.Triggers>
+                  <DataTrigger Binding="{Binding Icon}" Value="{x:Null}"><Setter TargetName="NoIcon" Property="Visibility" Value="Visible"/></DataTrigger>
+                  <DataTrigger Binding="{Binding IsActive}" Value="True">
+                    <Setter TargetName="B" Property="Background" Value="#1FFFFFFF"/>
+                    <Setter TargetName="Mark" Property="Width" Value="16"/>
+                    <Setter TargetName="Mark" Property="Background" Value="{DynamicResource {x:Static SystemColors.AccentColorLight2BrushKey}}"/>
+                  </DataTrigger>
+                </DataTemplate.Triggers>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </ScrollViewer>
+      </DockPanel>
+    </Border>
+
+    <!-- ĐẢO PHẢI: thông số máy, mạng, âm lượng, pin, đồng hồ, khay -->
+    <Border Grid.Column="2" Style="{StaticResource Island}" MouseRightButtonUp="Island_RightClick">
+      <StackPanel Orientation="Horizontal">
+        <TextBlock x:Name="CpuRam" Width="62" Margin="6,0,0,0" VerticalAlignment="Center" FontSize="11" ToolTip="CPU và RAM đang dùng"/>
+        <TextBlock x:Name="NetRate" Width="76" VerticalAlignment="Center" FontSize="11" ToolTip="Tốc độ mạng: ↓ download, ↑ upload"/>
+        <TextBlock x:Name="NetDay" Width="60" VerticalAlignment="Center" FontSize="11"
+                   ToolTip="Tổng download hôm nay, tính trong lúc thanh này đang chạy"/>
+        <Border Style="{StaticResource Sep}"/>
+        <Button Style="{StaticResource Btn}" Click="Volume_Click" MouseWheel="Volume_Wheel"
+                ToolTip="Lăn chuột: chỉnh âm lượng. Bấm: tắt / bật tiếng" AutomationProperties.Name="Âm lượng">
+          <StackPanel Orientation="Horizontal">
+            <TextBlock x:Name="VolumeGlyph" FontFamily="{StaticResource Glyphs}" FontSize="15" VerticalAlignment="Center"/>
+            <TextBlock x:Name="VolumeText" Width="22" Margin="5,0,0,0" VerticalAlignment="Center"/>
+          </StackPanel>
+        </Button>
+        <Button x:Name="BatteryButton" Style="{StaticResource Btn}" Click="QuickSettings_Click" ToolTip="Pin. Bấm: mở cài đặt nhanh" AutomationProperties.Name="Pin và cài đặt nhanh">
+          <StackPanel Orientation="Horizontal">
+            <TextBlock x:Name="BatteryGlyph" FontFamily="{StaticResource Glyphs}" FontSize="17" VerticalAlignment="Center"/>
+            <TextBlock x:Name="BatteryText" Margin="5,0,0,0" VerticalAlignment="Center"/>
+          </StackPanel>
+        </Button>
+        <Border Style="{StaticResource Sep}"/>
+        <Button Style="{StaticResource Btn}" Click="Utc_Click" ToolTip="Giờ UTC. Bấm: mở lịch và thông báo" AutomationProperties.Name="Giờ UTC">
+          <StackPanel>
+            <TextBlock x:Name="UtcTime" FontSize="13" FontWeight="SemiBold" HorizontalAlignment="Center"/>
+            <TextBlock x:Name="UtcDate" FontSize="10.5" Foreground="{StaticResource Muted}" HorizontalAlignment="Center"/>
+          </StackPanel>
+        </Button>
+        <Button Style="{StaticResource Btn}" Click="Ship_Click" ToolTip="Giờ tàu. Bấm: đổi múi giờ" AutomationProperties.Name="Giờ tàu">
+          <StackPanel>
+            <TextBlock x:Name="ShipTime" FontSize="13" FontWeight="SemiBold" HorizontalAlignment="Center"/>
+            <TextBlock x:Name="ShipDate" FontSize="10.5" HorizontalAlignment="Center"/>
+          </StackPanel>
+        </Button>
+        <Button Style="{StaticResource GlyphBtn}" FontSize="11" MinWidth="28" Click="Tray_Click" Content="&#xE70E;"
+                ToolTip="Hiện tạm taskbar gốc để dùng khay hệ thống" AutomationProperties.Name="Khay hệ thống"/>
+      </StackPanel>
+    </Border>
+  </Grid>
 </Window>

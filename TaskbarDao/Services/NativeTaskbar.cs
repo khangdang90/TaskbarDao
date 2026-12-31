@@ -42,6 +42,16 @@ internal static class NativeTaskbar
         Native.ShowWindow(Handle, SwShowNoActivate);
     }
 
+    /// <summary>Chuột đang ở trên taskbar gốc, hoặc bảng của Explorer (khay, lịch...) đang mở.</summary>
+    public static bool IsInUse()
+    {
+        if (Native.GetWindowRect(Handle, out var r) && Native.GetCursorPos(out var p)
+            && p.X >= r.Left && p.X < r.Right && p.Y >= r.Top && p.Y < r.Bottom) return true;
+        return Native.Class(Native.GetForegroundWindow()) is "Shell_TrayWnd" or "NotifyIconOverflowWindow"
+            or "TopLevelWindowForOverflowXamlIsland" or "XamlExplorerHostIslandWindow" or "ControlCenterWindow"
+            or "#32768"; // menu chuột phải của biểu tượng khay
+    }
+
     public static void Restore(int originalState)
     {
         Native.ShowWindow(Handle, SwShowNoActivate);
