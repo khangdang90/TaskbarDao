@@ -175,6 +175,7 @@ public partial class BarWindow
         Native.PressKeys(VkWin, VkS);
     }
     void ThisPc_Click(object s, RoutedEventArgs e) => Launch("explorer.exe", "shell:MyComputerFolder");
+    void RecycleBin_Click(object s, RoutedEventArgs e) => Launch("explorer.exe", "shell:RecycleBinFolder");
     void Wifi_Click(object s, RoutedEventArgs e) => Launch("ms-availablenetworks:", "");
     void QuickSettings_Click(object s, RoutedEventArgs e) => Native.PressKeys(VkWin, VkA);
     void Language_Click(object s, RoutedEventArgs e) { _config.Language = English ? "vi" : "en"; SaveConfig(); ApplyLanguage(); }
@@ -377,6 +378,7 @@ public partial class BarWindow
         Tip(StartButton, "Start", "Start");
         Tip(SearchButton, "Tìm kiếm", "Search");
         Tip(ThisPcButton, "This PC (My Computer)", "This PC (My Computer)");
+        Tip(RecycleBinButton, "Thùng rác", "Recycle Bin");
         Tip(PrevButton, "Bài trước", "Previous track");
         Tip(PlayButton, "Phát / dừng", "Play / pause");
         Tip(NextButton, "Bài sau", "Next track");

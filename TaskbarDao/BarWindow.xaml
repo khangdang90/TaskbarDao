@@ -72,6 +72,7 @@
         </Button>
         <Button x:Name="SearchButton" Style="{StaticResource GlyphBtn}" Click="Search_Click" Content="&#xE721;"/>
         <Button x:Name="ThisPcButton" Style="{StaticResource GlyphBtn}" Click="ThisPc_Click" Content="&#xE977;"/>
+        <Button x:Name="RecycleBinButton" Style="{StaticResource GlyphBtn}" Click="RecycleBin_Click" Content="&#xE74D;"/>
         <StackPanel x:Name="Desktops" Orientation="Horizontal"/>
         <StackPanel x:Name="MediaPanel" Orientation="Horizontal" Visibility="Collapsed">
           <Border Style="{StaticResource Sep}"/>
