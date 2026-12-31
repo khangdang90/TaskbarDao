@@ -141,7 +141,11 @@ public partial class BarWindow
     // ---------- Nút bấm ----------
 
     void Start_Click(object s, RoutedEventArgs e) => Native.PressKeys(VkWin);
-    void Search_Click(object s, RoutedEventArgs e) => Native.PressKeys(VkWin, VkS);
+    void Search_Click(object s, RoutedEventArgs e)
+    {
+        _searchClickUntil = Environment.TickCount64 + 2000;
+        Native.PressKeys(VkWin, VkS);
+    }
     void QuickSettings_Click(object s, RoutedEventArgs e) => Native.PressKeys(VkWin, VkA);
     // Windows 10 gộp thông báo vào Win+A.
     void Clock_Click(object s, RoutedEventArgs e) => Native.PressKeys(VkWin, IsWindows11 ? VkN : VkA);
@@ -219,6 +223,42 @@ public partial class BarWindow
         OpenMenu(s, [.. items]);
     }
 
+    async void Clean_Click(object s, RoutedEventArgs e)
+    {
+        CleanButton.IsEnabled = false;
+        CleanButton.Opacity = 0.4; // đang quét
+        var junk = await Task.Run(Cleaner.ScanWindows);
+        CleanButton.IsEnabled = true;
+        CleanButton.Opacity = 1;
+        MenuItem Info(string text) => new() { Header = text, IsEnabled = false };
+        if (junk.Count == 0) { OpenMenu(CleanButton, Info(T("Không có rác cũ hơn 24 giờ", "No junk older than 24 hours"))); return; }
+        var menu = OpenMenu(CleanButton,
+            Info($"%TEMP%: {DailyTraffic.Format(Junk.Size(junk.Temp))} · {junk.Temp.Count} file"),
+            Info($"{T("Cache Windows", "Windows cache")}: {DailyTraffic.Format(Junk.Size(junk.Cache))} · {junk.Cache.Count} file"),
+            Info(T("Chỉ tính file cũ hơn 24 giờ", "Only files older than 24 hours")),
+            new Separator(),
+            Entry(T("Xóa hẳn ", "Permanently delete ") + DailyTraffic.Format(junk.TotalBytes), async () =>
+            {
+                CleanButton.IsEnabled = false;
+                CleanButton.Opacity = 0.4;
+                var (freed, skipped) = await Task.Run(() => Cleaner.Delete(junk));
+                CleanButton.IsEnabled = true;
+                CleanButton.Opacity = 1;
+                OpenMenu(CleanButton, Info(T("Đã xóa ", "Deleted ") + DailyTraffic.Format(freed)
+                    + (skipped > 0 ? T($", bỏ qua {skipped} file đang dùng", $", skipped {skipped} files in use") : "")));
+                junk = null!;
+                GC.Collect();
+            }));
+        // Danh sách có thể tới hàng trăm nghìn file: đóng menu mà không xóa thì trả bộ nhớ ngay.
+        menu.Closed += async (_, _) =>
+        {
+            await Task.Delay(500); // nút Xóa hẳn chạy sau khi menu đóng
+            if (!CleanButton.IsEnabled) return; // đang xóa
+            junk = null!;
+            GC.Collect();
+        };
+    }
+
     void Island_RightClick(object s, MouseButtonEventArgs e)
     {
         MenuItem Toggle(string text, Func<bool> get, Action<bool> set)
@@ -250,14 +290,16 @@ public partial class BarWindow
         return m;
     }
 
-    void OpenMenu(object target, params object[] items)
+    ContextMenu OpenMenu(object target, params object[] items)
     {
-        var menu = new ContextMenu { PlacementTarget = (UIElement)target, Placement = System.Windows.Controls.Primitives.PlacementMode.Top };
+        var menu = new ContextMenu { PlacementTarget = (UIElement)target, Placement = System.Windows.Controls.Primitives.PlacementMode.Top,
+            FontFamily = FontFamily, FontSize = FontSize }; // không lấy theo font icon của nút
         foreach (var i in items) menu.Items.Add(i);
         // Thanh phải nhận focus tạm thời thì bấm ra ngoài menu mới tự đóng.
         Native.SetForegroundWindow(_hwnd);
         menu.Closed += (_, _) => { if (Native.GetForegroundWindow() == _hwnd) Native.SetForegroundWindow(_foreground); };
         menu.IsOpen = true;
+        return menu;
     }
 
     // ---------- Cấu hình ----------
@@ -297,6 +339,7 @@ public partial class BarWindow
         Tip(BatteryButton, "Pin. Bấm: mở cài đặt nhanh", "Battery. Click: open quick settings");
         Tip(UtcButton, "Giờ UTC. Bấm: mở lịch và thông báo", "UTC time. Click: open calendar and notifications");
         Tip(LocalButton, "Giờ hiện tại và múi giờ. Bấm: mở lịch và thông báo", "Local time and time zone. Click: open calendar and notifications");
+        Tip(CleanButton, "Dọn rác: %TEMP% và cache của Windows", "Clean up: %TEMP% and Windows cache");
         LanguageButton.Content = T("VI", "EN");
         Tip(LanguageButton, "Ngôn ngữ của thanh. Bấm: đổi sang tiếng Anh", "Bar language. Click: switch to Vietnamese");
         Tip(TrayButton, "Hiện tạm taskbar gốc để dùng khay hệ thống", "Show the Windows taskbar briefly to use the system tray");

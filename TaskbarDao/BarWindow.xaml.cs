@@ -22,6 +22,7 @@ public partial class BarWindow : Window
     IntPtr _hwnd, _foreground;
     AppBar _appBar = null!;
     bool _trayPeek;
+    long _searchClickUntil; // chỉ dời bảng Search khi nó mở từ nút kính lúp
 
     public BarWindow()
     {
@@ -95,9 +96,29 @@ public partial class BarWindow : Window
         if (ev == EvShow && !_trayPeek && Native.Class(hwnd) == "Shell_TrayWnd") { NativeTaskbar.Hide(); return; }
         if (ev == EvForeground)
         {
+            if (Environment.TickCount64 < _searchClickUntil) MoveSearchToButton(hwnd);
             if (!SyncForeground()) return;
         }
         if (!_refresh.IsEnabled) _refresh.Start(); // gom nhiều sự kiện liền nhau thành một lần làm mới
+    }
+
+    /// <summary>
+    /// Windows luôn vẽ bảng Search ở giữa một cửa sổ phủ kín màn hình.
+    /// Dời cả cửa sổ đó sang trái để bảng nằm ngay trên nút kính lúp.
+    /// </summary>
+    void MoveSearchToButton(IntPtr search)
+    {
+        const double panelWidth = 500, margin = 8; // đơn vị WPF, đo trên Windows 11 build 26320
+        int screen = Native.GetSystemMetrics(0);
+        if (Native.Class(search) != "ShellUXFrameWindowClass"
+            || !Native.GetWindowRect(search, out var r) || r.Right - r.Left != screen) return; // bản Windows khác: để nguyên
+        _searchClickUntil = 0;
+        double scale = Native.GetDpiForWindow(_hwnd) / 96.0;
+        double button = SearchButton.TranslatePoint(new Point(SearchButton.ActualWidth / 2, 0), this).X;
+        double left = Math.Max(margin, button - panelWidth / 2); // không để tràn mép trái
+        int x = (int)Math.Round((left + panelWidth / 2) * scale - screen / 2.0);
+        const uint noSize = 0x1, noZOrder = 0x4, noActivate = 0x10;
+        Native.SetWindowPos(search, IntPtr.Zero, x, r.Top, 0, 0, noSize | noZOrder | noActivate);
     }
 
     /// <summary>Hỏi Windows cửa sổ nào đang ở trước. Trả về false nếu không đổi.</summary>

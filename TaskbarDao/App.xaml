@@ -8,6 +8,11 @@
         <!-- Menu và tooltip nền tối, kiểu Windows 11, có sẵn trong WPF -->
         <ResourceDictionary Source="pack://application:,,,/PresentationFramework.Fluent;component/Themes/Fluent.Dark.xaml"/>
       </ResourceDictionary.MergedDictionaries>
+      <!-- Chú thích không lấy theo font icon của nút -->
+      <Style TargetType="ToolTip" BasedOn="{StaticResource {x:Type ToolTip}}">
+        <Setter Property="FontFamily" Value="Segoe UI Variable Text, Segoe UI"/>
+        <Setter Property="FontSize" Value="12"/>
+      </Style>
     </ResourceDictionary>
   </Application.Resources>
 </Application>

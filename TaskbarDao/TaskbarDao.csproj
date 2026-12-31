@@ -10,6 +10,8 @@
     <SelfContained>false</SelfContained>
     <PublishSingleFile>true</PublishSingleFile>
     <DebugType>embedded</DebugType>
+    <!-- Dọn bộ nhớ sớm: app nhỏ, không cần vùng đệm lớn theo số nhân CPU -->
+    <ConcurrentGarbageCollection>false</ConcurrentGarbageCollection>
     <NoWarn>$(NoWarn);WFO0003</NoWarn>
     <Version>1.0.0</Version>
     <Authors>KHANGDANG</Authors>

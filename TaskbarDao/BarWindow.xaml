@@ -152,6 +152,7 @@
             <TextBlock x:Name="LocalDate" FontSize="10.5" Foreground="{StaticResource Muted}" HorizontalAlignment="Center"/>
           </StackPanel>
         </Button>
+        <Button x:Name="CleanButton" Style="{StaticResource GlyphBtn}" Click="Clean_Click" Content="&#xEA99;"/>
         <Button x:Name="LanguageButton" Style="{StaticResource Btn}" Click="Language_Click" FontWeight="SemiBold"/>
         <Button x:Name="TrayButton" Style="{StaticResource GlyphBtn}" FontSize="11" MinWidth="28" Click="Tray_Click" Content="&#xE70E;"/>
       </StackPanel>
