@@ -8,6 +8,7 @@ using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
+using System.Windows.Threading;
 using TaskbarDao.Services;
 
 namespace TaskbarDao;
@@ -247,7 +248,7 @@ public partial class BarWindow
                 OpenMenu(CleanButton, Info(T("Đã xóa ", "Deleted ") + DailyTraffic.Format(freed)
                     + (skipped > 0 ? T($", bỏ qua {skipped} file đang dùng", $", skipped {skipped} files in use") : "")));
                 junk = null!;
-                GC.Collect();
+                GC.Collect(2, GCCollectionMode.Aggressive, true, true); // trả bộ nhớ về Windows
             }));
         // Danh sách có thể tới hàng trăm nghìn file: đóng menu mà không xóa thì trả bộ nhớ ngay.
         menu.Closed += async (_, _) =>
@@ -255,7 +256,7 @@ public partial class BarWindow
             await Task.Delay(500); // nút Xóa hẳn chạy sau khi menu đóng
             if (!CleanButton.IsEnabled) return; // đang xóa
             junk = null!;
-            GC.Collect();
+            GC.Collect(2, GCCollectionMode.Aggressive, true, true); // trả bộ nhớ về Windows
         };
     }
 
@@ -299,7 +300,23 @@ public partial class BarWindow
         Native.SetForegroundWindow(_hwnd);
         menu.Closed += (_, _) => { if (Native.GetForegroundWindow() == _hwnd) Native.SetForegroundWindow(_foreground); };
         menu.IsOpen = true;
+        // Windows có thể từ chối trao focus (khi người dùng đang gõ ở cửa sổ khác),
+        // nên tự kiểm tra: bấm chuột ra ngoài thanh thì đóng menu.
+        var watch = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(30) };
+        watch.Tick += (_, _) => { if (ClickedOutside()) menu.IsOpen = false; };
+        menu.Closed += (_, _) => watch.Stop();
+        ClickedOutside(); // bỏ qua cú bấm xảy ra trước khi menu mở
+        watch.Start();
         return menu;
+    }
+
+    static bool ClickedOutside()
+    {
+        // Bit cao: đang nhấn. Bit thấp: đã nhấn kể từ lần hỏi trước.
+        bool pressed = (Native.GetAsyncKeyState(1) | Native.GetAsyncKeyState(2)) != 0;
+        if (!pressed || !Native.GetCursorPos(out var p)) return false;
+        Native.GetWindowThreadProcessId(Native.WindowFromPoint(p), out uint pid);
+        return pid != Environment.ProcessId;
     }
 
     // ---------- Cấu hình ----------
