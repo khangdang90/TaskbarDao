@@ -17,6 +17,7 @@ Thoát: chuột phải vào nền đảo hoặc nút Start, chọn **Thoát, tr�
 | Thu nhỏ / mở lại cửa sổ | Bấm icon của cửa sổ |
 | Chỉnh âm lượng | Lăn chuột trên icon loa; bấm để tắt / bật tiếng |
 | Bật / tắt tốc độ download, upload, tổng hôm nay | Chuột phải vào nền đảo |
+| Tự chạy khi bật máy | Chuột phải vào nền đảo, chọn **Tự chạy cùng Windows** (mặc định tắt). Đặt file exe ở chỗ cố định trước khi bật; chuyển chỗ khác thì bật lại |
 | Đổi ngôn ngữ của thanh | Bấm nút `VI` / `EN` ở đảo phải |
 | Dọn `%TEMP%` và cache Windows | Bấm cái chổi, xem dung lượng, chọn **Xóa hẳn**. Chỉ xóa file cũ hơn 24 giờ, bỏ qua file đang dùng, không đụng trình duyệt |
 | Mở bảng icon ẩn (khay hệ thống) | Bấm mũi tên ở cuối bên phải |

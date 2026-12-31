@@ -272,6 +272,13 @@ public partial class BarWindow
             m.Click += (_, _) => { set(m.IsChecked); SaveConfig(); };
             return m;
         }
+        // Trạng thái nằm trong registry của Windows, không nằm trong config.json.
+        var autostart = new MenuItem
+        {
+            Header = T("Tự chạy cùng Windows", "Start with Windows"),
+            IsCheckable = true, IsChecked = Autostart.IsEnabled(), StaysOpenOnClick = true,
+        };
+        autostart.Click += (_, _) => Autostart.Set(autostart.IsChecked);
         var info = Assembly.GetExecutingAssembly();
         var version = info.GetName().Version!.ToString(3);
         var author = info.GetCustomAttribute<AssemblyCompanyAttribute>()!.Company;
@@ -280,6 +287,7 @@ public partial class BarWindow
             Toggle(T("Tốc độ upload", "Upload speed"), () => _config.ShowUpload, v => _config.ShowUpload = v),
             Toggle(T("Tổng download hôm nay", "Downloaded today"), () => _config.ShowDailyDownload, v => _config.ShowDailyDownload = v),
             new Separator(),
+            autostart,
             Entry(T("Mở file cấu hình", "Open config file"), () => { if (!File.Exists(ConfigPath)) SaveConfig(); Launch(ConfigPath, ""); }),
             Entry(T("Tải lại cấu hình", "Reload config"), LoadConfig),
             new Separator(),
