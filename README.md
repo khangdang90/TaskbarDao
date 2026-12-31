@@ -1,4 +1,4 @@
-# TaskbarDao 1.1.5
+# TaskbarDao 1.2.0
 
 Taskbar 3 đảo nổi cho Windows 10/11. Tác giả: KHANGDANG.
 
@@ -27,6 +27,8 @@ Thoát: chuột phải vào nền đảo hoặc nút Start, chọn **Thoát, tr�
 | Hiện tạm taskbar gốc | Chuột phải vào mũi tên đó; rời chuột khoảng 3 giây thì tự ẩn |
 
 Đồng hồ hiện giờ, ngày và múi giờ hiện tại, theo múi giờ đặt trong Windows. Bấm vào đồng hồ để xem giờ và ngày UTC.
+
+Ba đảo có mặt kính lỏng: bẻ cong hình nền desktop nằm phía sau. Hình nền có họa tiết thì thấy rõ, nền một màu thì chỉ thấy viền sáng. Đổi hình nền thì kính tự đổi theo sau vài giây.
 
 ## Cập nhật
 

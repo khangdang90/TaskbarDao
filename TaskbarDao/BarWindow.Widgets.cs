@@ -43,6 +43,7 @@ public partial class BarWindow
     {
         Logo.Fill = Accent;
         LoadConfig();
+        await UpdateGlass();
         for (int tick = 0; ; tick++)
         {
             // Đo ở luồng phụ để thanh không bị khựng.
@@ -53,6 +54,7 @@ public partial class BarWindow
             CpuRam.Text = $"CPU {sample.CpuPercent:0}%\nRAM {sample.RamPercent:0}%";
             ShowNetwork(sample);
             ShowBattery();
+            if (tick % 3 == 0) await UpdateGlass();
             if (tick % 3 == 0) ShowWifi(await Task.Run(Network.Get));
             if (SyncForeground()) RefreshWindows(); // phòng khi lỡ mất sự kiện
             ShowClocks();

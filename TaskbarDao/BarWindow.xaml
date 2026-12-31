@@ -6,15 +6,12 @@
         UseLayoutRounding="True" FontFamily="Segoe UI Variable Text, Segoe UI" FontSize="12"
         Foreground="#F2F4F8">
   <Window.Resources>
-    <SolidColorBrush x:Key="Muted" Color="#A9B1C0"/>
+    <SolidColorBrush x:Key="Muted" Color="#D5DAE4"/>
     <FontFamily x:Key="Glyphs">Segoe Fluent Icons, Segoe MDL2 Assets</FontFamily>
 
     <Style x:Key="Island" TargetType="Border">
-      <Setter Property="Background" Value="#E61C1F26"/>
-      <Setter Property="BorderBrush" Value="#26FFFFFF"/>
-      <Setter Property="BorderThickness" Value="1"/>
-      <Setter Property="CornerRadius" Value="14"/>
-      <Setter Property="Padding" Value="6,0"/>
+      <Setter Property="Background" Value="#01000000"/>
+      <Setter Property="Padding" Value="9,0"/>
       <Setter Property="Height" Value="46"/>
     </Style>
 
@@ -64,7 +61,7 @@
     </Grid.ColumnDefinitions>
 
     <!-- ĐẢO TRÁI: Start, tìm kiếm, desktop ảo, nhạc -->
-    <Border Style="{StaticResource Island}" MouseRightButtonUp="Island_RightClick">
+    <Border x:Name="LeftIsland" Style="{StaticResource Island}" MouseRightButtonUp="Island_RightClick">
       <StackPanel Orientation="Horizontal">
         <Button x:Name="StartButton" Style="{StaticResource Btn}" Click="Start_Click">
           <Path x:Name="Logo" Width="16" Height="16" Stretch="Fill"
@@ -85,7 +82,7 @@
     </Border>
 
     <!-- ĐẢO GIỮA: nhóm app ghim, rồi cửa sổ đang mở -->
-    <Border Grid.Column="1" Style="{StaticResource Island}" HorizontalAlignment="Center" Margin="10,0" MouseRightButtonUp="Island_RightClick">
+    <Border x:Name="MiddleIsland" Grid.Column="1" Style="{StaticResource Island}" HorizontalAlignment="Center" Margin="10,0" MouseRightButtonUp="Island_RightClick">
       <DockPanel>
         <StackPanel x:Name="Groups" DockPanel.Dock="Left" Orientation="Horizontal"/>
         <Border x:Name="GroupSep" DockPanel.Dock="Left" Style="{StaticResource Sep}"/>
@@ -123,7 +120,7 @@
     </Border>
 
     <!-- ĐẢO PHẢI: thông số máy, mạng, Wi-Fi, pin, đồng hồ, khay -->
-    <Border Grid.Column="2" Style="{StaticResource Island}" MouseRightButtonUp="Island_RightClick">
+    <Border x:Name="RightIsland" Grid.Column="2" Style="{StaticResource Island}" MouseRightButtonUp="Island_RightClick">
       <StackPanel Orientation="Horizontal">
         <TextBlock x:Name="CpuRam" Width="62" Margin="6,0,0,0" VerticalAlignment="Center" FontSize="11"/>
         <TextBlock x:Name="NetRate" Width="76" VerticalAlignment="Center" FontSize="11"/>
