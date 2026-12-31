@@ -152,6 +152,12 @@
             <TextBlock x:Name="LocalDate" FontSize="10.5" Foreground="{StaticResource Muted}" HorizontalAlignment="Center"/>
           </StackPanel>
         </Button>
+        <Button x:Name="UpdateButton" Style="{StaticResource Btn}" Click="Update_Click">
+          <StackPanel Orientation="Horizontal">
+            <TextBlock Text="&#xE895;" FontFamily="{StaticResource Glyphs}" FontSize="15" VerticalAlignment="Center"/>
+            <TextBlock x:Name="UpdateProgress" Margin="5,0,0,0" VerticalAlignment="Center" Visibility="Collapsed"/>
+          </StackPanel>
+        </Button>
         <Button x:Name="CleanButton" Style="{StaticResource GlyphBtn}" Click="Clean_Click" Content="&#xEA99;"/>
         <Button x:Name="LanguageButton" Style="{StaticResource Btn}" Click="Language_Click" FontWeight="SemiBold"/>
         <Button x:Name="TrayButton" Style="{StaticResource GlyphBtn}" FontSize="11" MinWidth="28" Click="Tray_Click" MouseRightButtonUp="Tray_RightClick" Content="&#xE70E;"/>

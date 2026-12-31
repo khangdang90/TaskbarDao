@@ -1,4 +1,4 @@
-# TaskbarDao 1.0.0
+# TaskbarDao 1.1.0
 
 Taskbar 3 đảo nổi cho Windows 10/11. Tác giả: KHANGDANG.
 
@@ -25,6 +25,15 @@ Thoát: chuột phải vào nền đảo hoặc nút Start, chọn **Thoát, tr�
 
 Đồng hồ bên trái là UTC, bên phải là giờ hiện tại kèm múi giờ, theo múi giờ đặt trong Windows.
 
+## Cập nhật
+
+Bấm nút hai mũi tên xoay vòng ở đảo phải. App tìm bản mới hơn theo thứ tự:
+
+1. File `TaskbarDao.exe` trong thư mục cập nhật (chọn ngay trong menu của nút này). Dùng được thư mục trên máy, USB, hoặc thư mục Google Drive đã đồng bộ.
+2. GitHub Releases, nếu `UpdateRepo` trong `config.json` có ghi `"chủ/tên-kho"`. Bản phát hành cần có tag dạng `v1.2.0` và file tên `TaskbarDao.exe`.
+
+Chọn **Cập nhật và mở lại**: app đối chiếu mã SHA-256, tự thay file, tự mở lại; cài đặt giữ nguyên. Số phiên bản phải tăng thì mới được coi là bản mới (sửa `<Version>` trong `TaskbarDao.csproj`).
+
 ## File cấu hình
 
 `config.json` nằm trong `%APPDATA%\TaskbarDao`. Chuột phải vào nền đảo, chọn **Mở file cấu hình** để sửa tên nhóm, thêm nhóm, rồi chọn **Tải lại cấu hình**.
@@ -34,6 +43,8 @@ Chuyển sang máy khác: chỉ cần copy `TaskbarDao.exe`. Muốn giữ cài �
 ```json
 {
   "Language": "vi",
+  "UpdateFolder": "",
+  "UpdateRepo": "",
   "ShowDownload": true,
   "ShowUpload": true,
   "ShowDailyDownload": true,

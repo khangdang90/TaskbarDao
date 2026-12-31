@@ -57,6 +57,7 @@ public partial class BarWindow
             ShowClocks();
             ShowDesktops();
             ShowMedia(await _media.GetAsync());
+            if (tick == 10) DeleteOldVersion(); // bản này chạy ổn rồi mới bỏ bản cũ
 
             await Task.Delay(1000 - DateTime.Now.Millisecond); // khớp đầu giây để đồng hồ không trễ
         }
@@ -368,6 +369,7 @@ public partial class BarWindow
         Tip(BatteryButton, "Pin. Bấm: mở cài đặt nhanh", "Battery. Click: open quick settings");
         Tip(UtcButton, "Giờ UTC. Bấm: mở lịch và thông báo", "UTC time. Click: open calendar and notifications");
         Tip(LocalButton, "Giờ hiện tại và múi giờ. Bấm: mở lịch và thông báo", "Local time and time zone. Click: open calendar and notifications");
+        Tip(UpdateButton, "Cập nhật TaskbarDao", "Update TaskbarDao");
         Tip(CleanButton, "Dọn rác: %TEMP% và cache của Windows", "Clean up: %TEMP% and Windows cache");
         LanguageButton.Content = T("VI", "EN");
         Tip(LanguageButton, "Ngôn ngữ của thanh. Bấm: đổi sang tiếng Anh", "Bar language. Click: switch to Vietnamese");

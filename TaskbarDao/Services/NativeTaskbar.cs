@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.IO;
 using System.Runtime.InteropServices;
 using System.Windows.Automation;
 
@@ -12,6 +13,23 @@ internal static class NativeTaskbar
     const int SwHide = 0, SwShowNoActivate = 8;
 
     static IntPtr Handle => Native.FindWindow("Shell_TrayWnd", null);
+
+    // Có file này nghĩa là taskbar gốc đang bị app ẩn; nội dung là trạng thái trước khi ẩn.
+    static readonly string StatePath = Path.Combine(
+        Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "TaskbarDao", "taskbar-state.txt");
+
+    /// <summary>
+    /// Ghi nhớ trạng thái gốc trước khi ẩn. File còn sót lại từ lần tắt máy đột ngột thì tin theo file,
+    /// vì lúc đó Windows vẫn đang giữ chế độ tự ẩn do app bật.
+    /// </summary>
+    public static int RememberState()
+    {
+        if (File.Exists(StatePath) && int.TryParse(File.ReadAllText(StatePath), out int saved)) return saved;
+        int state = GetState();
+        Directory.CreateDirectory(Path.GetDirectoryName(StatePath)!);
+        File.WriteAllText(StatePath, state.ToString());
+        return state;
+    }
 
     /// <summary>Trạng thái hiện tại (1 = đang bật tự ẩn), để trả lại lúc thoát.</summary>
     public static int GetState()
@@ -90,6 +108,7 @@ internal static class NativeTaskbar
     {
         Native.ShowWindow(Handle, SwShowNoActivate);
         SetState(originalState);
+        if (Handle != IntPtr.Zero) File.Delete(StatePath); // Explorer đã tắt trước thì giữ file cho lần mở sau
     }
 
     static Native.APPBARDATA NewData() => new() { cbSize = Marshal.SizeOf<Native.APPBARDATA>(), hWnd = Handle };
