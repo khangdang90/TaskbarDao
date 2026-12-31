@@ -19,7 +19,7 @@ Thoát: chuột phải vào nền đảo hoặc nút Start, chọn **Thoát, tr�
 | Bật / tắt tốc độ download, upload, tổng hôm nay | Chuột phải vào nền đảo |
 | Tự chạy khi bật máy | Chuột phải vào nền đảo, chọn **Tự chạy cùng Windows** (mặc định tắt). Đặt file exe ở chỗ cố định trước khi bật; chuyển chỗ khác thì bật lại |
 | Đổi ngôn ngữ của thanh | Bấm nút `VI` / `EN` ở đảo phải |
-| Dọn `%TEMP%` và cache Windows | Bấm cái chổi, xem dung lượng, chọn **Xóa hẳn**. Chỉ xóa file cũ hơn 24 giờ, bỏ qua file đang dùng, không đụng trình duyệt |
+| Dọn `%TEMP%` và cache Windows | Bấm cái chổi, xem dung lượng, chọn **Xóa hẳn**. File đã xóa **không lấy lại được** (không vào Thùng rác). Chỉ xóa file cũ hơn 24 giờ, bỏ qua file đang dùng, không đụng trình duyệt |
 | Mở bảng icon ẩn (khay hệ thống) | Bấm mũi tên ở cuối bên phải |
 | Hiện tạm taskbar gốc | Chuột phải vào mũi tên đó; rời chuột khoảng 3 giây thì tự ẩn |
 
@@ -74,3 +74,7 @@ App có một tiến trình canh gác tự trả lại taskbar khi app chính b�
 ```powershell
 dotnet publish TaskbarDao -c Release -o dist
 ```
+
+## Giấy phép
+
+MIT, xem file [LICENSE](LICENSE).
