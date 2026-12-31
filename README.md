@@ -1,0 +1,60 @@
+# TaskbarDao 1.0.0
+
+Taskbar 3 đảo nổi cho Windows 10/11. Tác giả: KHANGDANG.
+
+## Chạy
+
+Mở `dist/TaskbarDao.exe`. Máy cần có .NET 10 Desktop Runtime.
+
+Thoát: chuột phải vào nền đảo hoặc nút Start, chọn **Thoát, trả lại taskbar gốc**.
+
+## Dùng
+
+| Muốn | Làm |
+|---|---|
+| Ghim app vào nhóm | Mở app, chuột phải vào icon của nó, chọn **Ghim vào nhóm** |
+| Mở hoặc bỏ ghim app | Bấm tên nhóm |
+| Thu nhỏ / mở lại cửa sổ | Bấm icon của cửa sổ |
+| Chỉnh âm lượng | Lăn chuột trên icon loa; bấm để tắt / bật tiếng |
+| Bật / tắt tốc độ download, upload, tổng hôm nay | Chuột phải vào nền đảo |
+| Đổi ngôn ngữ của thanh | Bấm nút `VI` / `EN` ở đảo phải |
+| Dùng khay hệ thống | Bấm mũi tên ở cuối bên phải; taskbar gốc hiện ra, rời chuột khoảng 3 giây thì tự ẩn |
+
+Đồng hồ bên trái là UTC, bên phải là giờ hiện tại kèm múi giờ, theo múi giờ đặt trong Windows.
+
+## File cấu hình
+
+`config.json` nằm cạnh file exe. Sửa tên nhóm, thêm nhóm ở đây rồi chọn **Tải lại cấu hình**.
+
+```json
+{
+  "Language": "vi",
+  "ShowDownload": true,
+  "ShowUpload": true,
+  "ShowDailyDownload": true,
+  "Groups": [
+    { "Name": "Công việc", "Apps": [ { "Name": "Notepad", "Path": "C:\\Windows\\notepad.exe", "Arguments": "" } ] }
+  ]
+}
+```
+
+File bị lỗi cú pháp thì app dùng cấu hình mặc định và giữ bản lỗi ở `config.json.bak`.
+
+`traffic.json` giữ tổng download trong ngày. Chỉ tính phần tải trong lúc thanh đang chạy; sang ngày mới theo giờ máy thì về 0.
+
+## Nếu taskbar gốc không hiện lại
+
+App có một tiến trình canh gác tự trả lại taskbar khi app chính bị tắt đột ngột. Nếu vẫn không thấy taskbar, bấm `Win+R` rồi chạy file `TaskbarDao.exe` kèm tham số `--restore`, hoặc khởi động lại Windows Explorer trong Task Manager.
+
+## Giới hạn
+
+- Chỉ chạy trên màn hình chính.
+- Không hiện trực tiếp icon khay của app khác.
+- Số thứ tự desktop ảo chỉ hiện khi có từ 2 desktop trở lên.
+- Đã thử trên Windows 11. Windows 10: chưa kiểm chứng.
+
+## Build lại
+
+```powershell
+dotnet publish TaskbarDao -c Release -o dist
+```

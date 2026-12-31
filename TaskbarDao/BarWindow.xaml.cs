@@ -53,7 +53,6 @@ public partial class BarWindow : Window
         // Sự kiện: đổi cửa sổ, thu nhỏ, hiện/ẩn/đóng, đổi tên, chuyển desktop ảo.
         foreach (var (min, max) in new (uint, uint)[] { (3, 3), (0x16, 0x17), (0x8001, 0x8003), (0x800C, 0x800C), (0x8017, 0x8018) })
             _hooks.Add(Native.SetWinEventHook(min, max, IntPtr.Zero, _onWinEvent, 0, 0, 0));
-        _foreground = Native.GetForegroundWindow();
         RefreshWindows();
 
         StartWidgets();
@@ -96,15 +95,25 @@ public partial class BarWindow : Window
         if (ev == EvShow && !_trayPeek && Native.Class(hwnd) == "Shell_TrayWnd") { NativeTaskbar.Hide(); return; }
         if (ev == EvForeground)
         {
-            Native.GetWindowThreadProcessId(hwnd, out uint pid);
-            if (pid == Environment.ProcessId) return; // menu của chính thanh này
-            _foreground = hwnd;
+            if (!SyncForeground()) return;
         }
         if (!_refresh.IsEnabled) _refresh.Start(); // gom nhiều sự kiện liền nhau thành một lần làm mới
     }
 
+    /// <summary>Hỏi Windows cửa sổ nào đang ở trước. Trả về false nếu không đổi.</summary>
+    bool SyncForeground()
+    {
+        var now = Native.GetForegroundWindow();
+        if (now == IntPtr.Zero || now == _foreground) return false;
+        Native.GetWindowThreadProcessId(now, out uint pid);
+        if (pid == Environment.ProcessId) return false; // menu của chính thanh này
+        _foreground = now;
+        return true;
+    }
+
     void RefreshWindows()
     {
+        SyncForeground();
         var current = WindowList.GetWindows();
         for (int i = _windows.Count - 1; i >= 0; i--)
             if (!current.Contains(_windows[i].Handle)) _windows.RemoveAt(i);
@@ -113,7 +122,11 @@ public partial class BarWindow : Window
             var item = _windows.FirstOrDefault(x => x.Handle == h);
             if (item == null) _windows.Add(item = new WindowItem(h, WindowList.GetIcon(h)));
             item.Title = Native.Text(h);
-            item.IsActive = h == _foreground && !Native.IsIconic(h);
+            bool active = h == _foreground && !Native.IsIconic(h);
+            if (active && !item.IsActive) // nhiều cửa sổ quá thì cuộn tới cái đang dùng
+                Dispatcher.BeginInvoke(DispatcherPriority.Loaded, () =>
+                    (WindowItems.ItemContainerGenerator.ContainerFromItem(item) as FrameworkElement)?.BringIntoView());
+            item.IsActive = active;
         }
     }
 

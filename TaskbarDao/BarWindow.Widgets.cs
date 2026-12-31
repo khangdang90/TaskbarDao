@@ -4,6 +4,7 @@ using System.Globalization;
 using System.IO;
 using System.Reflection;
 using System.Windows;
+using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
@@ -26,6 +27,11 @@ public partial class BarWindow
     Config _config = new();
     (int, int)? _shownDesktops;
 
+    bool English => _config.Language == "en";
+
+    /// <summary>Chọn câu theo ngôn ngữ riêng của thanh, không phụ thuộc ngôn ngữ Windows.</summary>
+    string T(string vi, string en) => English ? en : vi;
+
     static Brush Accent => SystemColors.AccentColorLight2Brush;
 
     async void StartWidgets()
@@ -43,6 +49,7 @@ public partial class BarWindow
             ShowNetwork(sample);
             ShowVolume(volume);
             ShowBattery();
+            if (SyncForeground()) RefreshWindows(); // phòng khi lỡ mất sự kiện
             ShowClocks();
             ShowDesktops();
             ShowMedia(await _media.GetAsync());
@@ -60,7 +67,7 @@ public partial class BarWindow
         if (_config.ShowUpload) lines.Add("↑ " + SystemStats.FormatRate(s.UpBytesPerSec));
         NetRate.Text = string.Join("\n", lines);
         NetRate.Visibility = Show(lines.Count > 0);
-        NetDay.Text = "Hôm nay\n" + DailyTraffic.Format(_traffic.Bytes);
+        NetDay.Text = T("Hôm nay", "Today") + "\n" + DailyTraffic.Format(_traffic.Bytes);
         NetDay.Visibility = Show(_config.ShowDailyDownload);
     }
 
@@ -88,14 +95,15 @@ public partial class BarWindow
     void ShowClocks()
     {
         var c = CultureInfo.InvariantCulture;
-        var utc = DateTime.UtcNow;
-        var ship = ShipClock.ShipTime(utc, _config.ShipOffsetMinutes);
+        TimeZoneInfo.ClearCachedData(); // đổi múi giờ trong Windows là thanh đổi theo ngay
+        var local = DateTimeOffset.Now;
+        var utc = local.UtcDateTime;
         UtcTime.Text = "UTC " + utc.ToString("HH:mm", c);
         UtcDate.Text = utc.ToString("dd/MM/yyyy", c);
-        ShipTime.Text = "Tàu " + ship.ToString("HH:mm", c);
-        ShipDate.Text = ship.ToString("dd/MM", c) + " · " + ShipClock.OffsetLabel(_config.ShipOffsetMinutes);
-        // Ngày tàu khác ngày UTC thì tô màu cho dễ thấy.
-        ShipDate.Foreground = ship.Date != utc.Date ? Accent : (Brush)FindResource("Muted");
+        LocalTime.Text = local.ToString("HH:mm", c);
+        LocalDate.Text = local.ToString("dd/MM/yyyy", c) + " · " + TimeZoneLabel.Format(local.Offset);
+        // Ngày UTC khác ngày hiện tại thì tô màu cho dễ thấy.
+        UtcDate.Foreground = utc.Date != local.Date ? Accent : (Brush)FindResource("Muted");
     }
 
     void ShowDesktops()
@@ -136,7 +144,8 @@ public partial class BarWindow
     void Search_Click(object s, RoutedEventArgs e) => Native.PressKeys(VkWin, VkS);
     void QuickSettings_Click(object s, RoutedEventArgs e) => Native.PressKeys(VkWin, VkA);
     // Windows 10 gộp thông báo vào Win+A.
-    void Utc_Click(object s, RoutedEventArgs e) => Native.PressKeys(VkWin, IsWindows11 ? VkN : VkA);
+    void Clock_Click(object s, RoutedEventArgs e) => Native.PressKeys(VkWin, IsWindows11 ? VkN : VkA);
+    void Language_Click(object s, RoutedEventArgs e) { _config.Language = English ? "vi" : "en"; SaveConfig(); ApplyLanguage(); }
     void Tray_Click(object s, RoutedEventArgs e) => PeekTray();
 
     async void Media_Click(object s, RoutedEventArgs e)
@@ -152,7 +161,11 @@ public partial class BarWindow
     void Windows_Wheel(object s, MouseWheelEventArgs e) =>
         WindowScroll.ScrollToHorizontalOffset(WindowScroll.HorizontalOffset - e.Delta / 2.0);
 
-    void Window_Click(object s, RoutedEventArgs e) => WindowList.Toggle(Item(s).Handle, _foreground);
+    void Window_Click(object s, RoutedEventArgs e)
+    {
+        SyncForeground();
+        WindowList.Toggle(Item(s).Handle, _foreground);
+    }
 
     static WindowItem Item(object s) => (WindowItem)((FrameworkElement)s).DataContext;
 
@@ -163,15 +176,15 @@ public partial class BarWindow
         e.Handled = true;
         var item = Item(s);
         var path = WindowList.GetLaunchPath(item.Handle);
-        var pin = new MenuItem { Header = "Ghim vào nhóm", IsEnabled = path != null && _config.Groups.Count > 0 };
+        var pin = new MenuItem { Header = T("Ghim vào nhóm", "Pin to group"), IsEnabled = path != null && _config.Groups.Count > 0 };
         foreach (var g in _config.Groups)
-            pin.Items.Add(Entry(g.Name, () =>
+            pin.Items.Add(Entry(GroupName(g), () =>
             {
                 if (g.Apps.Any(a => string.Equals(a.Path, path, StringComparison.OrdinalIgnoreCase))) return;
                 g.Apps.Add(new PinnedApp { Name = AppName(path!, item.Title), Path = path! });
                 SaveConfig();
             }));
-        OpenMenu(s, pin, new Separator(), Entry("Đóng cửa sổ", () => WindowList.Close(item.Handle)));
+        OpenMenu(s, pin, new Separator(), Entry(T("Đóng cửa sổ", "Close window"), () => WindowList.Close(item.Handle)));
     }
 
     static string AppName(string path, string title)
@@ -195,37 +208,15 @@ public partial class BarWindow
             items.Add(m);
         }
         if (items.Count == 0)
-            items.Add(new MenuItem { Header = "Nhóm trống. Chuột phải vào app đang mở để ghim.", IsEnabled = false });
+            items.Add(new MenuItem { Header = T("Nhóm trống. Chuột phải vào app đang mở để ghim.", "Empty group. Right-click an open app to pin it."), IsEnabled = false });
         else
         {
-            var unpin = new MenuItem { Header = "Bỏ ghim" };
+            var unpin = new MenuItem { Header = T("Bỏ ghim", "Unpin") };
             foreach (var app in g.Apps) unpin.Items.Add(Entry(app.Name, () => { g.Apps.Remove(app); SaveConfig(); }));
             items.Add(new Separator());
             items.Add(unpin);
         }
         OpenMenu(s, [.. items]);
-    }
-
-    void Ship_Click(object s, RoutedEventArgs e)
-    {
-        var label = new MenuItem { Header = "", IsEnabled = false };
-        void UpdateLabel() => label.Header = "Giờ tàu: " + ShipClock.OffsetLabel(_config.ShipOffsetMinutes);
-        MenuItem Shift(string text, int minutes)
-        {
-            var m = Entry(text, () =>
-            {
-                _config.ShipOffsetMinutes = ShipClock.Clamp(_config.ShipOffsetMinutes + minutes);
-                SaveConfig();
-                UpdateLabel();
-                ShowClocks();
-            });
-            m.StaysOpenOnClick = true; // bấm nhiều lần liên tiếp được
-            return m;
-        }
-        UpdateLabel();
-        OpenMenu(s, label, new Separator(),
-            Shift("Tiến 1 giờ (đi về phía đông)", 60), Shift("Lùi 1 giờ (đi về phía tây)", -60),
-            Shift("Tiến 30 phút", ShipClock.Step), Shift("Lùi 30 phút", -ShipClock.Step));
     }
 
     void Island_RightClick(object s, MouseButtonEventArgs e)
@@ -240,15 +231,15 @@ public partial class BarWindow
         var version = info.GetName().Version!.ToString(3);
         var author = info.GetCustomAttribute<AssemblyCompanyAttribute>()!.Company;
         OpenMenu(s,
-            Toggle("Tốc độ download", () => _config.ShowDownload, v => _config.ShowDownload = v),
-            Toggle("Tốc độ upload", () => _config.ShowUpload, v => _config.ShowUpload = v),
-            Toggle("Tổng download hôm nay", () => _config.ShowDailyDownload, v => _config.ShowDailyDownload = v),
+            Toggle(T("Tốc độ download", "Download speed"), () => _config.ShowDownload, v => _config.ShowDownload = v),
+            Toggle(T("Tốc độ upload", "Upload speed"), () => _config.ShowUpload, v => _config.ShowUpload = v),
+            Toggle(T("Tổng download hôm nay", "Downloaded today"), () => _config.ShowDailyDownload, v => _config.ShowDailyDownload = v),
             new Separator(),
-            Entry("Mở file cấu hình", () => { if (!File.Exists(ConfigPath)) SaveConfig(); Launch(ConfigPath, ""); }),
-            Entry("Tải lại cấu hình", LoadConfig),
+            Entry(T("Mở file cấu hình", "Open config file"), () => { if (!File.Exists(ConfigPath)) SaveConfig(); Launch(ConfigPath, ""); }),
+            Entry(T("Tải lại cấu hình", "Reload config"), LoadConfig),
             new Separator(),
             new MenuItem { Header = $"TaskbarDao {version} · {author}", IsEnabled = false },
-            Entry("Thoát, trả lại taskbar gốc", Close));
+            Entry(T("Thoát, trả lại taskbar gốc", "Exit and restore Windows taskbar"), Close));
     }
 
     static MenuItem Entry(string text, Action action)
@@ -274,11 +265,47 @@ public partial class BarWindow
     void LoadConfig()
     {
         try { _config = Config.Load(ConfigPath); }
-        catch (IOException e) { MessageBox.Show("Không đọc được config.json:\n" + e.Message, "TaskbarDao"); return; }
+        catch (IOException e) { MessageBox.Show(T("Không đọc được config.json:\n", "Cannot read config.json:\n") + e.Message, "TaskbarDao"); return; }
+        ApplyLanguage();
+    }
+
+    /// <summary>Tên 3 nhóm mẫu được dịch khi hiển thị; tên do người dùng đặt thì giữ nguyên.</summary>
+    string GroupName(AppGroup g) => g.Name switch
+    {
+        "Công việc" => T(g.Name, "Work"),
+        "Học" => T(g.Name, "Study"),
+        "Giải trí" => T(g.Name, "Leisure"),
+        _ => g.Name,
+    };
+
+    void ApplyLanguage()
+    {
+        void Tip(FrameworkElement e, string vi, string en)
+        {
+            e.ToolTip = T(vi, en);
+            AutomationProperties.SetName(e, T(vi, en));
+        }
+        Tip(StartButton, "Start", "Start");
+        Tip(SearchButton, "Tìm kiếm", "Search");
+        Tip(PrevButton, "Bài trước", "Previous track");
+        Tip(PlayButton, "Phát / dừng", "Play / pause");
+        Tip(NextButton, "Bài sau", "Next track");
+        CpuRam.ToolTip = T("CPU và RAM đang dùng", "CPU and RAM usage");
+        NetRate.ToolTip = T("Tốc độ mạng: ↓ download, ↑ upload", "Network speed: ↓ download, ↑ upload");
+        NetDay.ToolTip = T("Tổng download hôm nay, tính trong lúc thanh này đang chạy", "Downloaded today, counted while this bar is running");
+        Tip(VolumeButton, "Âm lượng. Lăn chuột: chỉnh. Bấm: tắt / bật tiếng", "Volume. Scroll: adjust. Click: mute / unmute");
+        Tip(BatteryButton, "Pin. Bấm: mở cài đặt nhanh", "Battery. Click: open quick settings");
+        Tip(UtcButton, "Giờ UTC. Bấm: mở lịch và thông báo", "UTC time. Click: open calendar and notifications");
+        Tip(LocalButton, "Giờ hiện tại và múi giờ. Bấm: mở lịch và thông báo", "Local time and time zone. Click: open calendar and notifications");
+        LanguageButton.Content = T("VI", "EN");
+        Tip(LanguageButton, "Ngôn ngữ của thanh. Bấm: đổi sang tiếng Anh", "Bar language. Click: switch to Vietnamese");
+        Tip(TrayButton, "Hiện tạm taskbar gốc để dùng khay hệ thống", "Show the Windows taskbar briefly to use the system tray");
+        ShowClocks();
+
         Groups.Children.Clear();
         foreach (var g in _config.Groups)
         {
-            var b = new Button { Style = (Style)FindResource("Btn"), Content = new TextBlock { Text = g.Name }, Tag = g };
+            var b = new Button { Style = (Style)FindResource("Btn"), Content = new TextBlock { Text = GroupName(g) }, Tag = g };
             b.Click += Group_Click;
             Groups.Children.Add(b);
         }
@@ -290,16 +317,16 @@ public partial class BarWindow
         try { _config.Save(ConfigPath); }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
-            MessageBox.Show("Không lưu được config.json:\n" + e.Message, "TaskbarDao");
+            MessageBox.Show(T("Không lưu được config.json:\n", "Cannot save config.json:\n") + e.Message, "TaskbarDao");
         }
     }
 
-    static void Launch(string path, string arguments)
+    void Launch(string path, string arguments)
     {
         try { Process.Start(new ProcessStartInfo(path, arguments) { UseShellExecute = true })?.Dispose(); }
         catch (Exception e) when (e is Win32Exception or FileNotFoundException)
         {
-            MessageBox.Show($"Không mở được:\n{path}\n\n{e.Message}", "TaskbarDao");
+            MessageBox.Show($"{T("Không mở được:", "Cannot open:")}\n{path}\n\n{e.Message}", "TaskbarDao");
         }
     }
 }

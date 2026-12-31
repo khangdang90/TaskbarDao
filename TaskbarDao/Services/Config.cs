@@ -26,7 +26,7 @@ public sealed class Config
         Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping
     };
 
-    public int ShipOffsetMinutes { get; set; } = 420;
+    public string Language { get; set; } = "vi"; // "vi" hoặc "en"
     public bool ShowDownload { get; set; } = true;
     public bool ShowUpload { get; set; } = true;
     public bool ShowDailyDownload { get; set; } = true;
@@ -65,6 +65,7 @@ public sealed class Config
             return new Config();
         }
 
+        config.Language ??= "vi";
         config.Groups ??= [];
         config.Groups = config.Groups.Where(group => group is not null).ToList();
         foreach (var group in config.Groups)

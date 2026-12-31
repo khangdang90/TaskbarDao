@@ -21,7 +21,6 @@ public sealed class ConfigTests : IDisposable
         var config = Config.Load(ConfigPath);
 
         Assert.False(File.Exists(ConfigPath));
-        Assert.Equal(420, config.ShipOffsetMinutes);
         Assert.Equal(new[] { "Công việc", "Học", "Giải trí" }, config.Groups.Select(group => group.Name));
         Assert.All(config.Groups, group => Assert.Empty(group.Apps));
     }
@@ -56,6 +55,17 @@ public sealed class ConfigTests : IDisposable
     }
 
     [Fact]
+    public void LanguageDefaultsToVietnameseAndSurvivesSave()
+    {
+        File.WriteAllText(ConfigPath, "{}");
+        var config = Config.Load(ConfigPath);
+        Assert.Equal("vi", config.Language);
+        config.Language = "en";
+        config.Save(ConfigPath);
+        Assert.Equal("en", Config.Load(ConfigPath).Language);
+    }
+
+    [Fact]
     public void NullGroupsBecomeEmpty()
     {
         File.WriteAllText(ConfigPath, """{"Groups":null}""");
@@ -66,11 +76,11 @@ public sealed class ConfigTests : IDisposable
     [Fact]
     public void MissingGroupsPropertyKeepsDefaults()
     {
-        File.WriteAllText(ConfigPath, """{"ShipOffsetMinutes":123}""");
+        File.WriteAllText(ConfigPath, """{"ShowUpload":false}""");
 
         var config = Config.Load(ConfigPath);
 
-        Assert.Equal(123, config.ShipOffsetMinutes);
+        Assert.False(config.ShowUpload);
         Assert.Equal(3, config.Groups.Count);
     }
 
