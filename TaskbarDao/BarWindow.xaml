@@ -121,19 +121,14 @@
       </DockPanel>
     </Border>
 
-    <!-- ĐẢO PHẢI: thông số máy, mạng, âm lượng, pin, đồng hồ, khay -->
+    <!-- ĐẢO PHẢI: thông số máy, mạng, Wi-Fi, pin, đồng hồ, khay -->
     <Border Grid.Column="2" Style="{StaticResource Island}" MouseRightButtonUp="Island_RightClick">
       <StackPanel Orientation="Horizontal">
         <TextBlock x:Name="CpuRam" Width="62" Margin="6,0,0,0" VerticalAlignment="Center" FontSize="11"/>
         <TextBlock x:Name="NetRate" Width="76" VerticalAlignment="Center" FontSize="11"/>
         <TextBlock x:Name="NetDay" Width="60" VerticalAlignment="Center" FontSize="11"/>
         <Border Style="{StaticResource Sep}"/>
-        <Button x:Name="VolumeButton" Style="{StaticResource Btn}" Click="Volume_Click" MouseWheel="Volume_Wheel">
-          <StackPanel Orientation="Horizontal">
-            <TextBlock x:Name="VolumeGlyph" FontFamily="{StaticResource Glyphs}" FontSize="15" VerticalAlignment="Center"/>
-            <TextBlock x:Name="VolumeText" Width="22" Margin="5,0,0,0" VerticalAlignment="Center"/>
-          </StackPanel>
-        </Button>
+        <Button x:Name="WifiButton" Style="{StaticResource GlyphBtn}" Click="Wifi_Click"/>
         <Button x:Name="BatteryButton" Style="{StaticResource Btn}" Click="QuickSettings_Click">
           <StackPanel Orientation="Horizontal">
             <TextBlock x:Name="BatteryGlyph" FontFamily="{StaticResource Glyphs}" FontSize="17" VerticalAlignment="Center"/>
@@ -141,12 +136,6 @@
           </StackPanel>
         </Button>
         <Border Style="{StaticResource Sep}"/>
-        <Button x:Name="UtcButton" Style="{StaticResource Btn}" Click="Clock_Click">
-          <StackPanel>
-            <TextBlock x:Name="UtcTime" FontSize="13" FontWeight="SemiBold" HorizontalAlignment="Center"/>
-            <TextBlock x:Name="UtcDate" FontSize="10.5" Foreground="{StaticResource Muted}" HorizontalAlignment="Center"/>
-          </StackPanel>
-        </Button>
         <Button x:Name="LocalButton" Style="{StaticResource Btn}" Click="Clock_Click">
           <StackPanel>
             <TextBlock x:Name="LocalTime" FontSize="13" FontWeight="SemiBold" HorizontalAlignment="Center"/>

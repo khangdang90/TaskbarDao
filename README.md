@@ -1,4 +1,4 @@
-# TaskbarDao 1.1.2
+# TaskbarDao 1.1.3
 
 Taskbar 3 đảo nổi cho Windows 10/11. Tác giả: KHANGDANG.
 
@@ -15,8 +15,9 @@ Thoát: chuột phải vào nền đảo hoặc nút Start, chọn **Thoát, tr�
 | Mở This PC (My Computer) | Bấm icon máy tính cạnh kính lúp. Nút này cố định, không gỡ được |
 | Ghim app vào nhóm | Mở app, chuột phải vào icon của nó, chọn **Ghim vào nhóm** |
 | Mở hoặc bỏ ghim app | Bấm tên nhóm |
+| Đổi tên, thêm, xóa, chuyển chỗ nhóm | Chuột phải vào tên nhóm. Đã xóa hết nhóm thì chuột phải vào nền đảo, chọn **Thêm nhóm…** |
 | Thu nhỏ / mở lại cửa sổ | Bấm icon của cửa sổ |
-| Chỉnh âm lượng | Lăn chuột trên icon loa; bấm để tắt / bật tiếng |
+| Xem và chọn Wi-Fi | Icon sóng ở đảo phải: rê chuột xem tên mạng, bấm để mở danh sách Wi-Fi. Màu cam là không có Internet |
 | Bật / tắt tốc độ download, upload, tổng hôm nay | Chuột phải vào nền đảo |
 | Tự chạy khi bật máy | Chuột phải vào nền đảo, chọn **Tự chạy cùng Windows** (mặc định tắt). Đặt file exe ở chỗ cố định trước khi bật; chuyển chỗ khác thì bật lại |
 | Đổi ngôn ngữ của thanh | Bấm nút `VI` / `EN` ở đảo phải |
@@ -24,7 +25,7 @@ Thoát: chuột phải vào nền đảo hoặc nút Start, chọn **Thoát, tr�
 | Mở bảng icon ẩn (khay hệ thống) | Bấm mũi tên ở cuối bên phải |
 | Hiện tạm taskbar gốc | Chuột phải vào mũi tên đó; rời chuột khoảng 3 giây thì tự ẩn |
 
-Đồng hồ bên trái là UTC, bên phải là giờ hiện tại kèm múi giờ, theo múi giờ đặt trong Windows.
+Đồng hồ hiện giờ, ngày và múi giờ hiện tại, theo múi giờ đặt trong Windows. Bấm vào đồng hồ để xem giờ và ngày UTC.
 
 ## Cập nhật
 
@@ -37,7 +38,7 @@ Chọn **Cập nhật và mở lại**: app đối chiếu mã SHA-256, tự tha
 
 ## File cấu hình
 
-`config.json` nằm trong `%APPDATA%\TaskbarDao`. Chuột phải vào nền đảo, chọn **Mở file cấu hình** để sửa tên nhóm, thêm nhóm, rồi chọn **Tải lại cấu hình**.
+`config.json` nằm trong `%APPDATA%\TaskbarDao`. Chuột phải vào nền đảo, chọn **Mở file cấu hình** để sửa, rồi chọn **Tải lại cấu hình**.
 
 Chuyển sang máy khác: chỉ cần copy `TaskbarDao.exe`. Muốn giữ cài đặt thì copy thêm `config.json` vào `%APPDATA%\TaskbarDao` của máy kia.
 

@@ -13,7 +13,7 @@ using TaskbarDao.Services;
 
 namespace TaskbarDao;
 
-/// <summary>Phần tiện ích: đồng hồ, thông số máy, âm lượng, nhạc, nhóm app và các menu.</summary>
+/// <summary>Phần tiện ích: đồng hồ, thông số máy, Wi-Fi, nhạc, nhóm app và các menu.</summary>
 public partial class BarWindow
 {
     const ushort VkWin = 0x5B, VkS = 0x53, VkA = 0x41, VkN = 0x4E;
@@ -45,14 +45,14 @@ public partial class BarWindow
         for (int tick = 0; ; tick++)
         {
             // Đo ở luồng phụ để thanh không bị khựng.
-            var (sample, volume) = await Task.Run(() => (_stats.Sample(), Volume.Get()));
+            var sample = await Task.Run(_stats.Sample);
             _traffic.Add(sample.DownBytes, DateOnly.FromDateTime(DateTime.Now));
             if (tick % 60 == 59) _traffic.Save();
 
             CpuRam.Text = $"CPU {sample.CpuPercent:0}%\nRAM {sample.RamPercent:0}%";
             ShowNetwork(sample);
-            ShowVolume(volume);
             ShowBattery();
+            if (tick % 3 == 0) ShowWifi(await Task.Run(Network.Get));
             if (SyncForeground()) RefreshWindows(); // phòng khi lỡ mất sự kiện
             ShowClocks();
             ShowDesktops();
@@ -76,10 +76,27 @@ public partial class BarWindow
         NetDay.Visibility = Show(_config.ShowDailyDownload);
     }
 
-    void ShowVolume((int Percent, bool Muted)? v)
+    void ShowWifi(NetworkState? n)
     {
-        VolumeGlyph.Text = v is null or { Muted: true } ? "\uE74F" : "\uE767";
-        VolumeText.Text = v is { } x ? x.Percent.ToString() : "–";
+        WifiButton.Content = n switch
+        {
+            null => "\uF384",               // không có mạng
+            { Bars: null } => "\uE839",     // dây mạng
+            { Bars: >= 4 } => "\uE701",
+            { Bars: 3 } => "\uE874",
+            { Bars: 2 } => "\uE873",
+            _ => "\uE872",
+        };
+        WifiButton.Foreground = n is { Internet: true } ? Foreground : Brushes.Orange;
+        var state = n == null ? T("Không có mạng", "Not connected")
+            : n.Name + (n.Internet ? "" : T(" (không có Internet)", " (no Internet)"));
+        SetTip(WifiButton, state + T(". Bấm: chọn Wi-Fi", ". Click: choose Wi-Fi"));
+    }
+
+    static void SetTip(FrameworkElement e, string text)
+    {
+        e.ToolTip = text;
+        AutomationProperties.SetName(e, text);
     }
 
     void ShowBattery()
@@ -102,13 +119,19 @@ public partial class BarWindow
         var c = CultureInfo.InvariantCulture;
         TimeZoneInfo.ClearCachedData(); // đổi múi giờ trong Windows là thanh đổi theo ngay
         var local = DateTimeOffset.Now;
-        var utc = local.UtcDateTime;
-        UtcTime.Text = "UTC " + utc.ToString("HH:mm", c);
-        UtcDate.Text = utc.ToString("dd/MM/yyyy", c);
         LocalTime.Text = local.ToString("HH:mm", c);
-        LocalDate.Text = local.ToString("dd/MM/yyyy", c) + " · " + TimeZoneLabel.Format(local.Offset);
-        // Ngày UTC khác ngày hiện tại thì tô màu cho dễ thấy.
-        UtcDate.Foreground = utc.Date != local.Date ? Accent : (Brush)FindResource("Muted");
+        LocalDate.Text = local.ToString("dd/MM", c) + " · " + TimeZoneLabel.Format(local.Offset);
+    }
+
+    void Clock_Click(object s, RoutedEventArgs e)
+    {
+        var c = CultureInfo.InvariantCulture;
+        var utc = DateTime.UtcNow;
+        OpenMenu(s,
+            new MenuItem { Header = "UTC  " + utc.ToString("HH:mm · dd/MM/yyyy", c), FontSize = 15, FontWeight = FontWeights.SemiBold },
+            new Separator(),
+            // Windows 10 gộp thông báo vào Win+A.
+            Entry(T("Mở lịch và thông báo", "Open calendar and notifications"), () => Native.PressKeys(VkWin, IsWindows11 ? VkN : VkA)));
     }
 
     void ShowDesktops()
@@ -152,9 +175,8 @@ public partial class BarWindow
         Native.PressKeys(VkWin, VkS);
     }
     void ThisPc_Click(object s, RoutedEventArgs e) => Launch("explorer.exe", "shell:MyComputerFolder");
+    void Wifi_Click(object s, RoutedEventArgs e) => Launch("ms-availablenetworks:", "");
     void QuickSettings_Click(object s, RoutedEventArgs e) => Native.PressKeys(VkWin, VkA);
-    // Windows 10 gộp thông báo vào Win+A.
-    void Clock_Click(object s, RoutedEventArgs e) => Native.PressKeys(VkWin, IsWindows11 ? VkN : VkA);
     void Language_Click(object s, RoutedEventArgs e) { _config.Language = English ? "vi" : "en"; SaveConfig(); ApplyLanguage(); }
     void Tray_Click(object s, RoutedEventArgs e) => ToggleHiddenIcons();
     void Tray_RightClick(object s, MouseButtonEventArgs e) { e.Handled = true; PeekTray(); }
@@ -165,9 +187,6 @@ public partial class BarWindow
         await Task.Delay(200); // chờ app nhạc cập nhật trạng thái
         ShowMedia(await _media.GetAsync());
     }
-
-    void Volume_Click(object s, RoutedEventArgs e) { Volume.ToggleMute(); ShowVolume(Volume.Get()); }
-    void Volume_Wheel(object s, MouseWheelEventArgs e) { Volume.Change(e.Delta > 0 ? 2 : -2); ShowVolume(Volume.Get()); }
 
     void Windows_Wheel(object s, MouseWheelEventArgs e) =>
         WindowScroll.ScrollToHorizontalOffset(WindowScroll.HorizontalOffset - e.Delta / 2.0);
@@ -290,6 +309,7 @@ public partial class BarWindow
             Toggle(T("Tổng download hôm nay", "Downloaded today"), () => _config.ShowDailyDownload, v => _config.ShowDailyDownload = v),
             new Separator(),
             autostart,
+            Entry(T("Thêm nhóm…", "Add group…"), AddGroup), // còn lối thêm khi đã xóa hết nhóm
             Entry(T("Mở file cấu hình", "Open config file"), () => { if (!File.Exists(ConfigPath)) SaveConfig(); Launch(ConfigPath, ""); }),
             Entry(T("Tải lại cấu hình", "Reload config"), LoadConfig),
             new Separator(),
@@ -353,11 +373,7 @@ public partial class BarWindow
 
     void ApplyLanguage()
     {
-        void Tip(FrameworkElement e, string vi, string en)
-        {
-            e.ToolTip = T(vi, en);
-            AutomationProperties.SetName(e, T(vi, en));
-        }
+        void Tip(FrameworkElement e, string vi, string en) => SetTip(e, T(vi, en));
         Tip(StartButton, "Start", "Start");
         Tip(SearchButton, "Tìm kiếm", "Search");
         Tip(ThisPcButton, "This PC (My Computer)", "This PC (My Computer)");
@@ -367,10 +383,8 @@ public partial class BarWindow
         CpuRam.ToolTip = T("CPU và RAM đang dùng", "CPU and RAM usage");
         NetRate.ToolTip = T("Tốc độ mạng: ↓ download, ↑ upload", "Network speed: ↓ download, ↑ upload");
         NetDay.ToolTip = T("Tổng download hôm nay, tính trong lúc thanh này đang chạy", "Downloaded today, counted while this bar is running");
-        Tip(VolumeButton, "Âm lượng. Lăn chuột: chỉnh. Bấm: tắt / bật tiếng", "Volume. Scroll: adjust. Click: mute / unmute");
         Tip(BatteryButton, "Pin. Bấm: mở cài đặt nhanh", "Battery. Click: open quick settings");
-        Tip(UtcButton, "Giờ UTC. Bấm: mở lịch và thông báo", "UTC time. Click: open calendar and notifications");
-        Tip(LocalButton, "Giờ hiện tại và múi giờ. Bấm: mở lịch và thông báo", "Local time and time zone. Click: open calendar and notifications");
+        Tip(LocalButton, "Ngày giờ hiện tại và múi giờ. Bấm: xem giờ UTC", "Local date, time and zone. Click: show UTC time");
         Tip(UpdateButton, "Cập nhật TaskbarDao", "Update TaskbarDao");
         Tip(CleanButton, "Dọn rác: %TEMP% và cache của Windows", "Clean up: %TEMP% and Windows cache");
         LanguageButton.Content = T("VI", "EN");
@@ -383,6 +397,7 @@ public partial class BarWindow
         {
             var b = new Button { Style = (Style)FindResource("Btn"), Content = new TextBlock { Text = GroupName(g) }, Tag = g };
             b.Click += Group_Click;
+            b.MouseRightButtonUp += Group_RightClick;
             Groups.Children.Add(b);
         }
         GroupSep.Visibility = Show(_config.Groups.Count > 0);
