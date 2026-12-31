@@ -13,7 +13,7 @@ Thoát: chuột phải vào nền đảo hoặc nút Start, chọn **Thoát, tr�
 | Muốn | Làm |
 |---|---|
 | Mở This PC (My Computer) | Bấm icon máy tính cạnh kính lúp. Nút này cố định, không gỡ được |
-| Mở Thùng rác | Bấm icon thùng rác cạnh nút This PC |
+| Mở Thùng rác | Bấm icon thùng rác cạnh nút This PC. Chuột phải để **Dọn sạch Thùng rác…**; Windows hỏi lại trước, xóa rồi thì **không lấy lại được** |
 | Ghim app vào nhóm | Mở app, chuột phải vào icon của nó, chọn **Ghim vào nhóm** |
 | Mở hoặc bỏ ghim app | Bấm tên nhóm |
 | Đổi tên, thêm, xóa, chuyển chỗ nhóm | Chuột phải vào tên nhóm. Đã xóa hết nhóm thì chuột phải vào nền đảo, chọn **Thêm nhóm…** |

@@ -3,6 +3,7 @@ using System.Diagnostics;
 using System.Globalization;
 using System.IO;
 using System.Reflection;
+using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
@@ -176,6 +177,22 @@ public partial class BarWindow
     }
     void ThisPc_Click(object s, RoutedEventArgs e) => Launch("explorer.exe", "shell:MyComputerFolder");
     void RecycleBin_Click(object s, RoutedEventArgs e) => Launch("explorer.exe", "shell:RecycleBinFolder");
+    void RecycleBin_RightClick(object s, MouseButtonEventArgs e)
+    {
+        e.Handled = true; // không mở thêm menu của đảo
+        var bin = new Native.SHQUERYRBINFO { cbSize = Marshal.SizeOf<Native.SHQUERYRBINFO>() };
+        Native.SHQueryRecycleBin(null, ref bin);
+        if (bin.i64NumItems == 0) { OpenMenu(s, new MenuItem { Header = T("Thùng rác trống", "Recycle Bin is empty"), IsEnabled = false }); return; }
+        OpenMenu(s,
+            new MenuItem { Header = $"{bin.i64NumItems} {T("mục", "item(s)")} · {DailyTraffic.Format(bin.i64Size)}", IsEnabled = false },
+            Entry(T("Dọn sạch Thùng rác…", "Empty Recycle Bin…"), () =>
+            {
+                // Windows tự hỏi lại trước khi xóa. Chạy ở luồng riêng để thanh không đứng khi xóa nhiều.
+                var t = new Thread(() => Native.SHEmptyRecycleBin(_hwnd, null, 0)) { IsBackground = true };
+                t.SetApartmentState(ApartmentState.STA);
+                t.Start();
+            }));
+    }
     void Wifi_Click(object s, RoutedEventArgs e) => Launch("ms-availablenetworks:", "");
     void QuickSettings_Click(object s, RoutedEventArgs e) => Native.PressKeys(VkWin, VkA);
     void Language_Click(object s, RoutedEventArgs e) { _config.Language = English ? "vi" : "en"; SaveConfig(); ApplyLanguage(); }
@@ -378,7 +395,7 @@ public partial class BarWindow
         Tip(StartButton, "Start", "Start");
         Tip(SearchButton, "Tìm kiếm", "Search");
         Tip(ThisPcButton, "This PC (My Computer)", "This PC (My Computer)");
-        Tip(RecycleBinButton, "Thùng rác", "Recycle Bin");
+        Tip(RecycleBinButton, "Thùng rác. Chuột phải: dọn sạch", "Recycle Bin. Right-click: empty");
         Tip(PrevButton, "Bài trước", "Previous track");
         Tip(PlayButton, "Phát / dừng", "Play / pause");
         Tip(NextButton, "Bài sau", "Next track");
