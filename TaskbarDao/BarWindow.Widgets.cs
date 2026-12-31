@@ -120,7 +120,7 @@ public partial class BarWindow
         TimeZoneInfo.ClearCachedData(); // đổi múi giờ trong Windows là thanh đổi theo ngay
         var local = DateTimeOffset.Now;
         LocalTime.Text = local.ToString("HH:mm", c);
-        LocalDate.Text = local.ToString("dd/MM", c) + " · " + TimeZoneLabel.Format(local.Offset);
+        LocalDate.Text = local.ToString("dd-MMM", c) + " · " + TimeZoneLabel.Format(local.Offset);
     }
 
     void Clock_Click(object s, RoutedEventArgs e)
@@ -128,7 +128,7 @@ public partial class BarWindow
         var c = CultureInfo.InvariantCulture;
         var utc = DateTime.UtcNow;
         OpenMenu(s,
-            new MenuItem { Header = "UTC  " + utc.ToString("HH:mm · dd/MM/yyyy", c), FontSize = 15, FontWeight = FontWeights.SemiBold },
+            new MenuItem { Header = "UTC  " + utc.ToString("HH:mm · dd-MMM-yyyy", c), FontSize = 15, FontWeight = FontWeights.SemiBold },
             new Separator(),
             // Windows 10 gộp thông báo vào Win+A.
             Entry(T("Mở lịch và thông báo", "Open calendar and notifications"), () => Native.PressKeys(VkWin, IsWindows11 ? VkN : VkA)));
