@@ -26,9 +26,12 @@ public sealed class Config
         Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping
     };
 
+    /// <summary>Kho phát hành chính thức, dùng khi config.json không ghi kho nào.</summary>
+    public const string DefaultRepo = "khangdang90/TaskbarDao";
+
     public string Language { get; set; } = "vi"; // "vi" hoặc "en"
     public string UpdateFolder { get; set; } = ""; // thư mục chứa bản mới
-    public string UpdateRepo { get; set; } = ""; // kho GitHub, dạng "chủ/tên-kho"
+    public string UpdateRepo { get; set; } = DefaultRepo; // kho GitHub, dạng "chủ/tên-kho"
     public bool ShowDownload { get; set; } = true;
     public bool ShowUpload { get; set; } = true;
     public bool ShowDailyDownload { get; set; } = true;
@@ -69,7 +72,7 @@ public sealed class Config
 
         config.Language ??= "vi";
         config.UpdateFolder ??= "";
-        config.UpdateRepo ??= "";
+        if (string.IsNullOrWhiteSpace(config.UpdateRepo)) config.UpdateRepo = DefaultRepo; // bản 1.1.0 lưu chuỗi rỗng
         config.Groups ??= [];
         config.Groups = config.Groups.Where(group => group is not null).ToList();
         foreach (var group in config.Groups)

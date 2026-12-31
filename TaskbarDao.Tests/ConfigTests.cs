@@ -130,4 +130,22 @@ public sealed class ConfigTests : IDisposable
     {
         Directory.Delete(_directory, recursive: true);
     }
+
+    // Máy mới, bản cũ chưa ghi kho hoặc ghi rỗng đều phải dùng kho chính thức; kho tự ghi thì giữ nguyên.
+    [Theory]
+    [InlineData(null, Config.DefaultRepo)]
+    [InlineData("{}", Config.DefaultRepo)]
+    [InlineData("{\"UpdateRepo\":\"\"}", Config.DefaultRepo)]
+    [InlineData("{\"UpdateRepo\":null}", Config.DefaultRepo)]
+    [InlineData("{\"UpdateRepo\":\"ai/do\"}", "ai/do")]
+    public void Load_UpdateRepo_FallsBackToDefault(string? json, string expected)
+    {
+        var path = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N") + ".json");
+        try
+        {
+            if (json != null) File.WriteAllText(path, json);
+            Assert.Equal(expected, Config.Load(path).UpdateRepo);
+        }
+        finally { File.Delete(path); }
+    }
 }

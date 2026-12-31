@@ -32,8 +32,7 @@ public partial class BarWindow
             // Thư mục trước, không có bản mới thì hỏi GitHub.
             if (_config.UpdateFolder.Length > 0)
                 update = await Task.Run(() => Updater.CheckFolder(_config.UpdateFolder, current));
-            if (update == null && _config.UpdateRepo.Length > 0)
-                update = await Updater.CheckGitHubAsync(Http, _config.UpdateRepo, current);
+            update ??= await Updater.CheckGitHubAsync(Http, _config.UpdateRepo, current);
         }
         catch (Exception x) when (x is HttpRequestException or TaskCanceledException)
         {
@@ -52,13 +51,11 @@ public partial class BarWindow
             items.Add(Info(T("Có bản mới ", "New version ") + update.Version + (update.FromGitHub ? " · GitHub" : T(" · thư mục", " · folder"))));
             items.Add(Entry(T("Cập nhật và mở lại", "Update and restart"), () => InstallUpdate(update)));
         }
-        else if (_config.UpdateFolder.Length == 0 && _config.UpdateRepo.Length == 0)
-            items.Add(Info(T("Chưa chọn nơi lấy bản mới", "No update source chosen yet")));
         else
             items.Add(Info(problem ?? T("Không có bản nào mới hơn", "No newer version found")));
         items.Add(new Separator());
         if (_config.UpdateFolder.Length > 0) items.Add(Info(T("Thư mục: ", "Folder: ") + _config.UpdateFolder));
-        if (_config.UpdateRepo.Length > 0) items.Add(Info("GitHub: " + _config.UpdateRepo));
+        items.Add(Info("GitHub: " + _config.UpdateRepo));
         items.Add(Entry(T("Chọn thư mục cập nhật...", "Choose update folder..."), ChooseUpdateFolder));
         OpenMenu(UpdateButton, [.. items]);
     }
