@@ -151,7 +151,8 @@ public partial class BarWindow
     // Windows 10 gộp thông báo vào Win+A.
     void Clock_Click(object s, RoutedEventArgs e) => Native.PressKeys(VkWin, IsWindows11 ? VkN : VkA);
     void Language_Click(object s, RoutedEventArgs e) { _config.Language = English ? "vi" : "en"; SaveConfig(); ApplyLanguage(); }
-    void Tray_Click(object s, RoutedEventArgs e) => PeekTray();
+    void Tray_Click(object s, RoutedEventArgs e) => ToggleHiddenIcons();
+    void Tray_RightClick(object s, MouseButtonEventArgs e) { e.Handled = true; PeekTray(); }
 
     async void Media_Click(object s, RoutedEventArgs e)
     {
@@ -359,7 +360,7 @@ public partial class BarWindow
         Tip(CleanButton, "Dọn rác: %TEMP% và cache của Windows", "Clean up: %TEMP% and Windows cache");
         LanguageButton.Content = T("VI", "EN");
         Tip(LanguageButton, "Ngôn ngữ của thanh. Bấm: đổi sang tiếng Anh", "Bar language. Click: switch to Vietnamese");
-        Tip(TrayButton, "Hiện tạm taskbar gốc để dùng khay hệ thống", "Show the Windows taskbar briefly to use the system tray");
+        Tip(TrayButton, "Icon ẩn. Chuột phải: hiện tạm taskbar gốc", "Hidden icons. Right-click: show the Windows taskbar briefly");
         ShowClocks();
 
         Groups.Children.Clear();

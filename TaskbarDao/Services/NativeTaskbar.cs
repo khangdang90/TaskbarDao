@@ -1,4 +1,6 @@
+using System.Diagnostics;
 using System.Runtime.InteropServices;
+using System.Windows.Automation;
 
 namespace TaskbarDao.Services;
 
@@ -35,6 +37,38 @@ internal static class NativeTaskbar
         Native.ShowWindow(Handle, SwHide);
     }
 
+    static IntPtr HiddenIcons => Native.FindWindow("TopLevelWindowForOverflowXamlIsland", null);
+
+    public static bool HiddenIconsOpen => Native.IsWindowVisible(HiddenIcons);
+
+    /// <summary>
+    /// Mở bảng icon ẩn của Windows 11. Nút mũi tên chỉ tồn tại khi taskbar gốc đang hiện,
+    /// nên phải hiện nó trong chốc lát; bên gọi ẩn lại sau đó.
+    /// Trả về Zero nếu không mở được (Windows 10, hoặc không có icon ẩn nào).
+    /// </summary>
+    public static IntPtr OpenHiddenIcons()
+    {
+        var taskbar = Handle;
+        if (taskbar == IntPtr.Zero || HiddenIcons == IntPtr.Zero) return IntPtr.Zero;
+        ShowTemporarily(); // đang ở chế độ tự ẩn thì bảng không mở được
+        var arrow = new PropertyCondition(AutomationElement.ClassNameProperty, "SystemTray.NormalButton");
+        var time = Stopwatch.StartNew();
+        try
+        {
+            AutomationElement? button = null;
+            while (button == null && time.ElapsedMilliseconds < 1000)
+            {
+                button = AutomationElement.FromHandle(taskbar).FindFirst(TreeScope.Descendants, arrow);
+                if (button == null) Thread.Sleep(15);
+            }
+            if (button == null) return IntPtr.Zero;
+            ((InvokePattern)button.GetCurrentPattern(InvokePattern.Pattern)).Invoke();
+            while (!HiddenIconsOpen && time.ElapsedMilliseconds < 2000) Thread.Sleep(15);
+        }
+        catch (ElementNotAvailableException) { } // Explorer vẽ lại taskbar đúng lúc đó
+        return HiddenIconsOpen ? HiddenIcons : IntPtr.Zero;
+    }
+
     /// <summary>Hiện tạm để dùng khay hệ thống.</summary>
     public static void ShowTemporarily()
     {
@@ -47,7 +81,7 @@ internal static class NativeTaskbar
     {
         if (Native.GetWindowRect(Handle, out var r) && Native.GetCursorPos(out var p)
             && p.X >= r.Left && p.X < r.Right && p.Y >= r.Top && p.Y < r.Bottom) return true;
-        return Native.Class(Native.GetForegroundWindow()) is "Shell_TrayWnd" or "NotifyIconOverflowWindow"
+        return Native.Class(Native.GetForegroundWindow()) is "NotifyIconOverflowWindow"
             or "TopLevelWindowForOverflowXamlIsland" or "XamlExplorerHostIslandWindow" or "ControlCenterWindow"
             or "#32768"; // menu chuột phải của biểu tượng khay
     }

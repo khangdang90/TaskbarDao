@@ -128,6 +128,7 @@ public partial class BarWindow : Window
         if (now == IntPtr.Zero || now == _foreground) return false;
         Native.GetWindowThreadProcessId(now, out uint pid);
         if (pid == Environment.ProcessId) return false; // menu của chính thanh này
+        if (Native.Class(now) is "Shell_TrayWnd" or "TopLevelWindowForOverflowXamlIsland") return false; // taskbar gốc, bảng icon ẩn
         _foreground = now;
         return true;
     }
@@ -149,6 +150,27 @@ public partial class BarWindow : Window
                     (WindowItems.ItemContainerGenerator.ContainerFromItem(item) as FrameworkElement)?.BringIntoView());
             item.IsActive = active;
         }
+    }
+
+    /// <summary>Mở bảng icon ẩn ngay trên nút mũi tên; bấm lần nữa thì đóng.</summary>
+    async void ToggleHiddenIcons()
+    {
+        if (_trayPeek) return;
+        if (NativeTaskbar.HiddenIconsOpen) { Native.SetForegroundWindow(_foreground); return; } // mất focus thì bảng tự đóng
+        _trayPeek = true;
+        var panel = await Task.Run(NativeTaskbar.OpenHiddenIcons);
+        if (panel == IntPtr.Zero) { PeekTray(); return; }
+        NativeTaskbar.Hide();
+        _trayPeek = false;
+
+        Native.GetWindowRect(panel, out var r);
+        Native.GetWindowRect(_hwnd, out var bar);
+        double scale = Native.GetDpiForWindow(_hwnd) / 96.0;
+        int width = r.Right - r.Left, height = r.Bottom - r.Top;
+        int center = (int)(TrayButton.TranslatePoint(new Point(TrayButton.ActualWidth / 2, 0), this).X * scale);
+        int x = Math.Min(bar.Left + center - width / 2, bar.Right - width);
+        const uint noSize = 0x1, noZOrder = 0x4, noActivate = 0x10;
+        Native.SetWindowPos(panel, IntPtr.Zero, x, bar.Top - height, 0, 0, noSize | noZOrder | noActivate);
     }
 
     /// <summary>Hiện taskbar gốc cho tới khi chuột rời khỏi nó khoảng 3 giây.</summary>

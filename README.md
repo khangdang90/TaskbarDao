@@ -19,7 +19,8 @@ Thoát: chuột phải vào nền đảo hoặc nút Start, chọn **Thoát, tr�
 | Bật / tắt tốc độ download, upload, tổng hôm nay | Chuột phải vào nền đảo |
 | Đổi ngôn ngữ của thanh | Bấm nút `VI` / `EN` ở đảo phải |
 | Dọn `%TEMP%` và cache Windows | Bấm cái chổi, xem dung lượng, chọn **Xóa hẳn**. Chỉ xóa file cũ hơn 24 giờ, bỏ qua file đang dùng, không đụng trình duyệt |
-| Dùng khay hệ thống | Bấm mũi tên ở cuối bên phải; taskbar gốc hiện ra, rời chuột khoảng 3 giây thì tự ẩn |
+| Mở bảng icon ẩn (khay hệ thống) | Bấm mũi tên ở cuối bên phải |
+| Hiện tạm taskbar gốc | Chuột phải vào mũi tên đó; rời chuột khoảng 3 giây thì tự ẩn |
 
 Đồng hồ bên trái là UTC, bên phải là giờ hiện tại kèm múi giờ, theo múi giờ đặt trong Windows.
 
@@ -50,7 +51,7 @@ App có một tiến trình canh gác tự trả lại taskbar khi app chính b�
 ## Giới hạn
 
 - Chỉ chạy trên màn hình chính.
-- Không hiện trực tiếp icon khay của app khác.
+- Icon khay của app khác chỉ xem được trong bảng icon ẩn hoặc trên taskbar gốc.
 - Số thứ tự desktop ảo chỉ hiện khi có từ 2 desktop trở lên.
 - Đã thử trên Windows 11. Windows 10: chưa kiểm chứng.
 
