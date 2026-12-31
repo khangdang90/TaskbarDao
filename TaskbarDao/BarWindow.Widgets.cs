@@ -18,8 +18,11 @@ public partial class BarWindow
 {
     const ushort VkWin = 0x5B, VkS = 0x53, VkA = 0x41, VkN = 0x4E;
 
-    static readonly string ConfigPath = Path.Combine(AppContext.BaseDirectory, "config.json");
-    static readonly string TrafficPath = Path.Combine(AppContext.BaseDirectory, "traffic.json");
+    // %APPDATA%\TaskbarDao; CreateDirectory không làm gì nếu thư mục đã có.
+    static readonly string DataFolder = Directory.CreateDirectory(
+        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "TaskbarDao")).FullName;
+    static readonly string ConfigPath = Path.Combine(DataFolder, "config.json");
+    static readonly string TrafficPath = Path.Combine(DataFolder, "traffic.json");
     static readonly bool IsWindows11 = Environment.OSVersion.Version.Build >= 22000;
 
     readonly SystemStats _stats = new();

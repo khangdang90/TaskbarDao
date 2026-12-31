@@ -7,7 +7,9 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <RuntimeIdentifier>win-x64</RuntimeIdentifier>
-    <SelfContained>false</SelfContained>
+    <!-- Kèm sẵn .NET: copy một file exe sang máy khác là chạy -->
+    <SelfContained>true</SelfContained>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
     <PublishSingleFile>true</PublishSingleFile>
     <DebugType>embedded</DebugType>
     <!-- Dọn bộ nhớ sớm: app nhỏ, không cần vùng đệm lớn theo số nhân CPU -->

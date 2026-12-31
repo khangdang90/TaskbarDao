@@ -23,7 +23,7 @@ public static class Cleaner
         bool safe = temp.Name.Equals("Temp", StringComparison.OrdinalIgnoreCase) || temp.Name.Equals("Tmp", StringComparison.OrdinalIgnoreCase);
         var explorer = Path.Combine(local, @"Microsoft\Windows\Explorer");
         return new Junk(
-            safe ? Scan(temp.FullName, "*", DateTime.UtcNow) : [],
+            safe ? Scan(temp.FullName, "*", DateTime.UtcNow, Path.Combine(temp.FullName, ".net")) : [],
             [
                 .. Scan(explorer, "thumbcache_*.db", DateTime.UtcNow),
                 .. Scan(explorer, "iconcache_*.db", DateTime.UtcNow),
@@ -32,7 +32,8 @@ public static class Cleaner
     }
 
     /// <summary>Tìm file cũ hơn 24 giờ. Không đi vào thư mục liên kết (junction, symlink).</summary>
-    public static List<FileInfo> Scan(string root, string pattern, DateTime utcNow)
+    /// <param name="exclude">Thư mục bỏ qua. %TEMP%\.net là nơi app .NET kiểu một file (gồm chính app này) để file đang dùng.</param>
+    public static List<FileInfo> Scan(string root, string pattern, DateTime utcNow, string? exclude = null)
     {
         var dir = new DirectoryInfo(root);
         if (!dir.Exists || dir.Attributes.HasFlag(FileAttributes.ReparsePoint)) return [];
@@ -43,6 +44,7 @@ public static class Cleaner
             AttributesToSkip = FileAttributes.ReparsePoint,
         };
         return dir.EnumerateFiles(pattern, options)
+            .Where(f => exclude == null || !f.FullName.StartsWith(exclude + @"\", StringComparison.OrdinalIgnoreCase))
             .Where(f => utcNow - f.LastWriteTimeUtc > MinAge && utcNow - f.CreationTimeUtc > MinAge)
             .ToList();
     }

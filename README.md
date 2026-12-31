@@ -4,7 +4,7 @@ Taskbar 3 đảo nổi cho Windows 10/11. Tác giả: KHANGDANG.
 
 ## Chạy
 
-Mở `dist/TaskbarDao.exe`. Máy cần có .NET 10 Desktop Runtime.
+Mở `dist/TaskbarDao.exe`. Chạy được trên Windows 10/11 bản 64-bit, không cần cài thêm gì: .NET đã nằm sẵn trong file.
 
 Thoát: chuột phải vào nền đảo hoặc nút Start, chọn **Thoát, trả lại taskbar gốc**.
 
@@ -26,7 +26,9 @@ Thoát: chuột phải vào nền đảo hoặc nút Start, chọn **Thoát, tr�
 
 ## File cấu hình
 
-`config.json` nằm cạnh file exe. Sửa tên nhóm, thêm nhóm ở đây rồi chọn **Tải lại cấu hình**.
+`config.json` nằm trong `%APPDATA%\TaskbarDao`. Chuột phải vào nền đảo, chọn **Mở file cấu hình** để sửa tên nhóm, thêm nhóm, rồi chọn **Tải lại cấu hình**.
+
+Chuyển sang máy khác: chỉ cần copy `TaskbarDao.exe`. Muốn giữ cài đặt thì copy thêm `config.json` vào `%APPDATA%\TaskbarDao` của máy kia.
 
 ```json
 {
@@ -42,7 +44,7 @@ Thoát: chuột phải vào nền đảo hoặc nút Start, chọn **Thoát, tr�
 
 File bị lỗi cú pháp thì app dùng cấu hình mặc định và giữ bản lỗi ở `config.json.bak`.
 
-`traffic.json` giữ tổng download trong ngày. Chỉ tính phần tải trong lúc thanh đang chạy; sang ngày mới theo giờ máy thì về 0.
+`traffic.json` (cùng thư mục) giữ tổng download trong ngày. Chỉ tính phần tải trong lúc thanh đang chạy; sang ngày mới theo giờ máy thì về 0.
 
 ## Nếu taskbar gốc không hiện lại
 

@@ -46,6 +46,15 @@ public sealed class CleanerTests : IDisposable
     }
 
     [Fact]
+    public void Skips_excluded_folder_only()
+    {
+        Make(Path.Combine(Root, ".net", "App", "lib.dll"), 48);
+        var similar = Make(Path.Combine(Root, ".network", "old.tmp"), 48);
+        var found = Cleaner.Scan(Root, "*", DateTime.UtcNow, Path.Combine(Root, ".net"));
+        Assert.Equal(similar, Assert.Single(found).FullName);
+    }
+
+    [Fact]
     public void Skips_file_in_use()
     {
         var path = Make(Path.Combine(Root, "busy.tmp"), 48);
