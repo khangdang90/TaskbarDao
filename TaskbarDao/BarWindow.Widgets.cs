@@ -151,6 +151,7 @@ public partial class BarWindow
         _searchClickUntil = Environment.TickCount64 + 2000;
         Native.PressKeys(VkWin, VkS);
     }
+    void ThisPc_Click(object s, RoutedEventArgs e) => Launch("explorer.exe", "shell:MyComputerFolder");
     void QuickSettings_Click(object s, RoutedEventArgs e) => Native.PressKeys(VkWin, VkA);
     // Windows 10 gộp thông báo vào Win+A.
     void Clock_Click(object s, RoutedEventArgs e) => Native.PressKeys(VkWin, IsWindows11 ? VkN : VkA);
@@ -359,6 +360,7 @@ public partial class BarWindow
         }
         Tip(StartButton, "Start", "Start");
         Tip(SearchButton, "Tìm kiếm", "Search");
+        Tip(ThisPcButton, "This PC (My Computer)", "This PC (My Computer)");
         Tip(PrevButton, "Bài trước", "Previous track");
         Tip(PlayButton, "Phát / dừng", "Play / pause");
         Tip(NextButton, "Bài sau", "Next track");

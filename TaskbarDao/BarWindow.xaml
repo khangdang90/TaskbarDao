@@ -71,6 +71,7 @@
                 Data="M0,0 H7 V7 H0 Z M9,0 H16 V7 H9 Z M0,9 H7 V16 H0 Z M9,9 H16 V16 H9 Z"/>
         </Button>
         <Button x:Name="SearchButton" Style="{StaticResource GlyphBtn}" Click="Search_Click" Content="&#xE721;"/>
+        <Button x:Name="ThisPcButton" Style="{StaticResource GlyphBtn}" Click="ThisPc_Click" Content="&#xE977;"/>
         <StackPanel x:Name="Desktops" Orientation="Horizontal"/>
         <StackPanel x:Name="MediaPanel" Orientation="Horizontal" Visibility="Collapsed">
           <Border Style="{StaticResource Sep}"/>
