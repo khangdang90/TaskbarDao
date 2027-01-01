@@ -328,7 +328,7 @@ public partial class BarWindow
         {
             // App Store không để sót dữ liệu kiểu này; Windows tự gỡ trong Settings.
             if (path.StartsWith("shell:") && !path.Contains("._crx_")) items.Add(Entry(T("Gỡ trong Settings…", "Uninstall in Settings…"), () => Launch("ms-settings:appsfeatures", "")));
-            else if (Uninstaller.Find(Uninstaller.GetApps(), path) is { } app) items.Add(Entry(T("Gỡ cài đặt…", "Uninstall…"), () => OpenUninstaller(app)));
+            else if (Uninstaller.Find(Uninstaller.GetApps(), path) is { } app) items.Add(Entry(T($"Gỡ {app.Name}…", $"Uninstall {app.Name}…"), () => OpenUninstaller(app)));
         }
         items.Add(new Separator());
         items.Add(Entry(T("Đóng cửa sổ", "Close window"), () => WindowList.Close(item.Handle)));

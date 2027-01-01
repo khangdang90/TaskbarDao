@@ -71,7 +71,13 @@ public static class Uninstaller
     public static InstalledApp? Find(List<InstalledApp> apps, string launchPath)
     {
         int web = launchPath.IndexOf("_crx_", StringComparison.Ordinal);
-        if (web >= 0) return apps.Find(a => a.UninstallCommand.Contains("--uninstall-app-id=" + launchPath[(web + 5)..]));
+        if (web >= 0)
+        {
+            // Chrome bỏ bớt đoạn giữa của mã khi mã quá dài, nên so phần đầu và phần cuối.
+            var id = launchPath[(web + 5)..];
+            return apps.Find(a => a.IsWebApp && Regex.Match(a.UninstallCommand, @"--uninstall-app-id=(\w+)").Groups[1].Value is var full
+                && full.Length >= id.Length && Enumerable.Range(0, id.Length + 1).Any(i => full.StartsWith(id[..i]) && full.EndsWith(id[i..])));
+        }
         return apps.Where(a => !a.IsWebApp && a.Folder != null && IsInside(launchPath, a.Folder)).MaxBy(a => a.Folder!.Length);
     }
 

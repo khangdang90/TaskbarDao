@@ -132,6 +132,8 @@ public sealed class UninstallerTests : IDisposable
         Assert.Equal(inner, Uninstaller.Find(apps, @"C:\P\Chrome\Inner\a.exe"));
         Assert.Equal(web, Uninstaller.Find(apps, @"shell:AppsFolder\Chrome._crx_abcdef"));
         Assert.Null(Uninstaller.Find(apps, @"C:\P\ChromeX\a.exe"));
+        Assert.Equal(web, Uninstaller.Find(apps, @"shell:AppsFolder\Chrome._crx_abef")); // mã bị bỏ đoạn giữa
+        Assert.Null(Uninstaller.Find(apps, @"shell:AppsFolder\Chrome._crx_abxf"));
     }
 
     [Fact]
