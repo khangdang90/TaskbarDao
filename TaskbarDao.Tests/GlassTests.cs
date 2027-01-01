@@ -1,5 +1,7 @@
 using System.IO;
 using System.Windows;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
 using TaskbarDao.Services;
 using Xunit;
 
@@ -78,6 +80,58 @@ public class GlassTests
         double Shift(int x) => (p[(34 * 300 + x) * 4 + 1] - 28 * glass.Tint) / (1 - glass.Tint) * 3 - x;
         Assert.True(Shift(8) > 6, $"mép: {Shift(8):0.0}");
         Assert.InRange(Shift(150), -4, 4);
+    }
+
+    static BitmapSource Picture(int w, int h, Func<int, int, (int, int, int)> color) =>
+        BitmapSource.Create(w, h, 96, 96, PixelFormats.Pbgra32, null, Fill(w, h, color), w * 4);
+
+    [Fact]
+    public void BarPictureIsNotStretchedAndFadesIntoItsOwnColor()
+    {
+        // Ảnh rộng 120: nửa trái đỏ tối, nửa phải xanh tối. Thanh dài 1000.
+        var glass = Glass.FromPicture(Picture(120, 69, (x, _) => x < 60 ? (90, 0, 0) : (0, 0, 90)), 1000, 84, 12, 8, 1.5);
+        var p = glass.Pixels(12, 8, 900, 69);
+        (int B, int R) At(int x) => (p[(34 * 900 + x) * 4], p[(34 * 900 + x) * 4 + 2]);
+        Assert.True(At(40).R > 2 * At(40).B, "nửa trái giữ màu đỏ");
+        Assert.True(At(75).B > 2 * At(75).R, "nửa phải giữ màu xanh");
+        Assert.True(At(130).B > 2 * At(130).R, "ngay sau ảnh là màu của mép phải");
+        Assert.True(At(850).R > At(130).R + 10, "ra xa thì về màu trung bình");
+        for (int x = 125; x < 890; x++) Assert.InRange(Math.Abs(At(x).B - At(x - 1).B), 0, 2); // chuyển màu êm, không có vạch
+    }
+
+    [Theory]
+    [InlineData(255, 255, 255)]
+    [InlineData(255, 235, 0)]
+    public void TextStaysReadableOnBarPicture(int r, int g, int b)
+    {
+        var p = Glass.FromPicture(Picture(120, 69, (_, _) => (r, g, b)), 1000, 84, 12, 8, 1.5).Pixels(12, 8, 900, 69);
+        foreach (int x in new[] { 60, 800 })
+        {
+            int i = (34 * 900 + x) * 4;
+            Assert.True((Lum(0xD5, 0xDA, 0xE4) + 0.05) / (Lum(p[i + 2], p[i + 1], p[i]) + 0.05) >= 4.5);
+        }
+    }
+
+    [Theory]
+    [InlineData((ushort)1, 138)]
+    [InlineData((ushort)6, 35)] // ảnh chụp dọc bằng điện thoại: 200x100 hiện thành 100x200
+    public void PictureKeepsRatioAndPhoneOrientation(ushort orientation, int width)
+    {
+        var path = Path.GetTempFileName();
+        try
+        {
+            var metadata = new BitmapMetadata("jpg");
+            metadata.SetQuery("System.Photo.Orientation", orientation);
+            var jpg = new JpegBitmapEncoder();
+            jpg.Frames.Add(BitmapFrame.Create(Picture(200, 100, (_, _) => (90, 90, 90)), null, metadata, null));
+            using (var f = File.Create(path)) jpg.Save(f);
+            var image = Glass.LoadPicture(path, 69)!;
+            Assert.Equal(69, image.PixelHeight);
+            Assert.InRange(image.PixelWidth, width - 1, width + 1);
+            File.WriteAllText(path, "không phải ảnh");
+            Assert.Null(Glass.LoadPicture(path, 69));
+        }
+        finally { File.Delete(path); }
     }
 
     [Fact]

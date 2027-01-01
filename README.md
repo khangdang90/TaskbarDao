@@ -1,4 +1,4 @@
-# Window Islands Taskbar 1.2.8
+# Window Islands Taskbar 1.3.0
 
 Tên cũ: TaskbarDao. File exe, kho GitHub và thư mục cài đặt vẫn dùng tên cũ để nút Cập nhật chạy tiếp được.
 
@@ -26,6 +26,8 @@ Thoát: chuột phải vào nền đảo hoặc nút Start, chọn **Thoát, tr�
 | Tự chạy khi bật máy | Chuột phải vào nền đảo, chọn **Tự chạy cùng Windows** (mặc định tắt). Đặt file exe ở chỗ cố định trước khi bật; chuyển chỗ khác thì bật lại |
 | Đổi ngôn ngữ của thanh | Bấm nút `VI` / `EN` ở đảo phải |
 | Dọn `%TEMP%` và cache Windows | Bấm cái chổi, xem dung lượng, chọn **Xóa hẳn**. File đã xóa **không lấy lại được** (không vào Thùng rác). Chỉ xóa file cũ hơn 24 giờ, bỏ qua file đang dùng, không đụng trình duyệt |
+| Đặt ảnh làm nền thanh | Chuột phải vào nền đảo, chọn **Ảnh nền cho thanh…**. Ảnh thu theo chiều cao thanh, không kéo dãn, nằm bên trái; phần còn lại đổ dần theo màu của ảnh. Chỗ ảnh sáng được phủ tối bớt để chữ dễ đọc. Chọn **Bỏ ảnh nền, dùng kính** để quay lại kính lỏng |
+| Gỡ phần mềm | Chuột phải vào icon app đang mở, chọn **Gỡ cài đặt…**; hoặc bấm cái chổi, chọn **Gỡ phần mềm…**. Thanh chạy trình gỡ của chính app đó, rồi liệt kê thư mục có thể còn sót kèm lý do và mức chắc chắn. Không mục nào được tick sẵn; mục bạn tick được chuyển vào Thùng rác. Không đụng registry. App Store thì gỡ trong Settings |
 | Mở bảng icon ẩn (khay hệ thống) | Bấm mũi tên ở cuối bên phải |
 | Hiện tạm taskbar gốc | Chuột phải vào mũi tên đó; rời chuột khoảng 3 giây thì tự ẩn |
 

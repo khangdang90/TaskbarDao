@@ -43,13 +43,17 @@ public sealed class Glass
     readonly byte[] _sharp, _soft; // Pbgra32
     readonly int _width, _height;
     readonly double _scale;
+    readonly double[]? _tints; // chỉ có ở chế độ ảnh nền: không bẻ cong, chỗ nào sáng thì phủ tối chỗ đó
     public double Tint { get; }
 
-    public Glass(byte[] pixels, int width, int height, double scale)
+    public Glass(byte[] pixels, int width, int height, double scale, bool flat = false)
     {
         (_sharp, _width, _height, _scale) = (pixels, width, height, scale);
         _soft = Blur(pixels, width, height, (int)Math.Round(2.5 * scale));
-        Tint = TintFor(_soft);
+        if (!flat) { Tint = TintFor(_soft); return; }
+        _tints = new double[width * height];
+        for (int i = 0; i < _tints.Length; i++)
+            for (_tints[i] = 0.15; _tints[i] < 1 && Luminance(_soft, i * 4, _tints[i]) > MaxLuminance;) _tints[i] = Math.Min(1, _tints[i] + 0.01);
     }
 
     /// <summary>Đọc ảnh nền ở luồng phụ; null nếu là nền một màu hoặc ảnh hỏng.</summary>
@@ -100,6 +104,85 @@ public sealed class Glass
         return new(pixels, width, height, scale);
     }
 
+    // ---------- Ảnh nền của thanh ----------
+
+    /// <summary>Đọc ảnh, thu theo chiều cao (pixel thật), giữ tỉ lệ và chiều chụp của điện thoại; null nếu không đọc được.</summary>
+    public static BitmapSource? LoadPicture(string path, int height)
+    {
+        try
+        {
+            using var file = File.OpenRead(path);
+            var metadata = BitmapDecoder.Create(file, BitmapCreateOptions.DelayCreation, BitmapCacheOption.None).Frames[0].Metadata as BitmapMetadata;
+            ushort turn = 1;
+            try { if (metadata?.GetQuery("System.Photo.Orientation") is ushort o) turn = o; } catch (NotSupportedException) { } // loại ảnh không ghi chiều chụp
+            file.Position = 0;
+            var image = new BitmapImage();
+            image.BeginInit();
+            image.CacheOption = BitmapCacheOption.OnLoad;
+            image.CreateOptions = BitmapCreateOptions.IgnoreColorProfile;
+            image.Rotation = turn switch { 3 => Rotation.Rotate180, 6 => Rotation.Rotate90, 8 => Rotation.Rotate270, _ => Rotation.Rotate0 };
+            if (turn is 6 or 8) image.DecodePixelWidth = height; else image.DecodePixelHeight = height; // xoay ngang thì chiều rộng thành chiều cao
+            image.StreamSource = file;
+            image.EndInit();
+            var pixels = new FormatConvertedBitmap(image, PixelFormats.Pbgra32, null, 0);
+            pixels.Freeze();
+            return pixels;
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or NotSupportedException or FileFormatException or ArgumentException
+            or OverflowException or System.Runtime.InteropServices.COMException) { return null; }
+    }
+
+    /// <summary>
+    /// Đặt ảnh sát trái, không kéo dãn. Mép phải của ảnh tan dần vào màu của chính mép đó, rồi chuyển dần sang màu trung bình của cả ảnh.
+    /// </summary>
+    /// <param name="left">Chỗ ảnh bắt đầu, tức mép trái của đảo trái.</param>
+    /// <param name="top">Mép trên của các đảo.</param>
+    public static Glass FromPicture(BitmapSource picture, int width, int height, int left, int top, double scale)
+    {
+        int w = picture.PixelWidth, h = picture.PixelHeight;
+        var source = new byte[w * h * 4];
+        picture.CopyPixels(source, w * 4, 0);
+        for (int i = 0; i < source.Length; i += 4) // ảnh PNG trong suốt thì lót màu tối
+            for (int c = 0; c < 3; c++) source[i + c] = (byte)(source[i + c] + Dark[c] * (255 - source[i + 3]) / 255);
+
+        int edgeStart = w - Math.Max(1, w / 8);
+        var edge = new double[h * 3]; // màu trung bình của mép phải, theo từng hàng
+        var average = new double[3];
+        for (int y = 0; y < h; y++)
+            for (int x = 0; x < w; x++)
+                for (int c = 0; c < 3; c++)
+                {
+                    double v = source[(y * w + x) * 4 + c];
+                    average[c] += v / (w * h);
+                    if (x >= edgeStart) edge[y * 3 + c] += v / (w - edgeStart);
+                }
+        int reach = Math.Max(1, h / 4); // làm mượt theo chiều dọc để phần đổ màu không thành sọc
+        var smooth = new double[h * 3];
+        for (int y = 0; y < h; y++)
+            for (int c = 0; c < 3; c++)
+                for (int k = -reach; k <= reach; k++) smooth[y * 3 + c] += edge[Math.Clamp(y + k, 0, h - 1) * 3 + c] / (2 * reach + 1);
+
+        static double Ease(double t) => (t = Math.Clamp(t, 0, 1)) * t * (3 - 2 * t);
+        var pixels = new byte[width * height * 4];
+        for (int y = 0; y < height; y++)
+        {
+            int sy = Math.Clamp(y - top, 0, h - 1);
+            for (int x = 0; x < width; x++)
+            {
+                int sx = Math.Max(0, x - left), i = (y * width + x) * 4;
+                double melt = Ease((sx - w * 0.65) / (w * 0.35)), far = Ease((double)(sx - w) / (width * 0.6));
+                for (int c = 0; c < 3; c++)
+                {
+                    double fill = smooth[sy * 3 + c] + (average[c] - smooth[sy * 3 + c]) * far;
+                    double v = sx < w ? source[(sy * w + sx) * 4 + c] : fill;
+                    pixels[i + c] = (byte)Math.Round(v + (fill - v) * melt);
+                }
+                pixels[i + 3] = 255;
+            }
+        }
+        return new(pixels, width, height, scale, flat: true);
+    }
+
     /// <summary>Tấm kính cho một đảo nằm ở (left, top) trong vùng nền.</summary>
     public BitmapSource Render(int left, int top, int width, int height)
     {
@@ -136,6 +219,12 @@ public sealed class Glass
                 double rise = Math.Pow(1 - u4, 0.25), angle = Math.Atan(u * u * u / Math.Pow(1 - u4, 0.75) * thick / bezel);
                 for (int c = 0; c < 3; c++)
                 {
+                    if (_tints != null)
+                    {
+                        int at = Math.Clamp(top + y, 0, _height - 1) * _width + Math.Clamp(left + x, 0, _width - 1);
+                        color[c] = _sharp[at * 4 + c] + (Dark[c] - _sharp[at * 4 + c]) * _tints[at];
+                        continue;
+                    }
                     double shift = (rise * thick + gap) * Math.Tan(angle - Math.Asin(Math.Sin(angle) / Index[c]));
                     double sx = left + x - nx * shift, sy = top + y - ny * shift;
                     double value = Sample(_sharp, sx, sy, c) * (1 - t) + Sample(_soft, sx, sy, c) * t; // mép rõ, giữa mờ cho dễ đọc

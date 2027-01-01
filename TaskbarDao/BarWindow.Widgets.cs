@@ -323,7 +323,29 @@ public partial class BarWindow
         var pin = new MenuItem { Header = T("Ghim vào nhóm", "Pin to group"), IsEnabled = path != null && _config.Groups.Count > 0 };
         foreach (var g in _config.Groups)
             pin.Items.Add(Entry(GroupName(g), () => PinTo(g, path!, AppName(path!, item.Title))));
-        OpenMenu(s, pin, new Separator(), Entry(T("Đóng cửa sổ", "Close window"), () => WindowList.Close(item.Handle)));
+        var items = new List<object> { pin };
+        if (path != null)
+        {
+            // App Store không để sót dữ liệu kiểu này; Windows tự gỡ trong Settings.
+            if (path.StartsWith("shell:") && !path.Contains("._crx_")) items.Add(Entry(T("Gỡ trong Settings…", "Uninstall in Settings…"), () => Launch("ms-settings:appsfeatures", "")));
+            else if (Uninstaller.Find(Uninstaller.GetApps(), path) is { } app) items.Add(Entry(T("Gỡ cài đặt…", "Uninstall…"), () => OpenUninstaller(app)));
+        }
+        items.Add(new Separator());
+        items.Add(Entry(T("Đóng cửa sổ", "Close window"), () => WindowList.Close(item.Handle)));
+        OpenMenu(s, [.. items]);
+    }
+
+    UninstallWindow? _uninstaller;
+
+    void OpenUninstaller(InstalledApp? app)
+    {
+        if (_uninstaller == null) // đang mở thì đưa lên trước, không ngắt việc đang làm
+        {
+            _uninstaller = new UninstallWindow(T, app);
+            _uninstaller.Closed += (_, _) => _uninstaller = null;
+            _uninstaller.Show();
+        }
+        _uninstaller.Activate();
     }
 
     void PinTo(AppGroup g, string path, string name)
@@ -374,7 +396,8 @@ public partial class BarWindow
         CleanButton.IsEnabled = true;
         CleanButton.Opacity = 1;
         MenuItem Info(string text) => new() { Header = text, IsEnabled = false };
-        if (junk.Count == 0) { OpenMenu(CleanButton, Info(T("Không có rác cũ hơn 24 giờ", "No junk older than 24 hours"))); return; }
+        var uninstall = Entry(T("Gỡ phần mềm…", "Uninstall apps…"), () => OpenUninstaller(null));
+        if (junk.Count == 0) { OpenMenu(CleanButton, Info(T("Không có rác cũ hơn 24 giờ", "No junk older than 24 hours")), new Separator(), uninstall); return; }
         var menu = OpenMenu(CleanButton,
             Info($"%TEMP%: {DailyTraffic.Format(Junk.Size(junk.Temp))} · {junk.Temp.Count} file"),
             Info($"{T("Cache Windows", "Windows cache")}: {DailyTraffic.Format(Junk.Size(junk.Cache))} · {junk.Cache.Count} file"),
@@ -391,7 +414,8 @@ public partial class BarWindow
                     + (skipped > 0 ? T($", bỏ qua {skipped} file đang dùng", $", skipped {skipped} files in use") : "")));
                 junk = null!;
                 GC.Collect(2, GCCollectionMode.Aggressive, true, true); // trả bộ nhớ về Windows
-            }));
+            }),
+            new Separator(), uninstall);
         // Danh sách có thể tới hàng trăm nghìn file: đóng menu mà không xóa thì trả bộ nhớ ngay.
         menu.Closed += async (_, _) =>
         {
@@ -428,12 +452,16 @@ public partial class BarWindow
         var info = Assembly.GetExecutingAssembly();
         var version = info.GetName().Version!.ToString(3);
         var author = info.GetCustomAttribute<AssemblyCompanyAttribute>()!.Company;
+        var background = Entry(T("Ảnh nền cho thanh…", "Bar background picture…"), ChooseBackground);
+        var noBackground = Entry(T("Bỏ ảnh nền, dùng kính", "Remove picture, use glass"), RemoveBackground);
+        noBackground.IsEnabled = _config.BackgroundImage != "";
         OpenMenu(s,
             Toggle(T("Tốc độ download", "Download speed"), () => _config.ShowDownload, v => _config.ShowDownload = v),
             Toggle(T("Tốc độ upload", "Upload speed"), () => _config.ShowUpload, v => _config.ShowUpload = v),
             Toggle(T("Tổng download hôm nay", "Downloaded today"), () => _config.ShowDailyDownload, v => _config.ShowDailyDownload = v),
             new Separator(),
             autostart,
+            background, noBackground,
             Entry(T("Thêm nhóm…", "Add group…"), AddGroup), // còn lối thêm khi đã xóa hết nhóm
             Entry(T("Mở file cấu hình", "Open config file"), () => { if (!File.Exists(ConfigPath)) SaveConfig(); Launch(ConfigPath, ""); }),
             Entry(T("Tải lại cấu hình", "Reload config"), LoadConfig),
@@ -512,7 +540,7 @@ public partial class BarWindow
         Tip(BatteryButton, "Pin. Bấm: mở cài đặt nhanh", "Battery. Click: open quick settings");
         Tip(LocalButton, "Ngày giờ hiện tại và múi giờ. Bấm: xem giờ UTC", "Local date, time and zone. Click: show UTC time");
         Tip(UpdateButton, "Cập nhật app", "Update app");
-        Tip(CleanButton, "Dọn rác: %TEMP% và cache của Windows", "Clean up: %TEMP% and Windows cache");
+        Tip(CleanButton, "Dọn rác: %TEMP%, cache của Windows, gỡ phần mềm", "Clean up: %TEMP%, Windows cache, uninstall apps");
         LanguageButton.Content = T("VI", "EN");
         Tip(LanguageButton, "Ngôn ngữ của thanh. Bấm: đổi sang tiếng Anh", "Bar language. Click: switch to Vietnamese");
         Tip(TrayButton, "Icon ẩn. Chuột phải: hiện tạm taskbar gốc", "Hidden icons. Right-click: show the Windows taskbar briefly");

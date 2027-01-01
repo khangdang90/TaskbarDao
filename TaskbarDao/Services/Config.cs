@@ -36,6 +36,7 @@ public sealed class Config
     public bool ShowDownload { get; set; } = true;
     public bool ShowUpload { get; set; } = true;
     public bool ShowDailyDownload { get; set; } = true;
+    public string BackgroundImage { get; set; } = ""; // ảnh nền của thanh; rỗng là kính lỏng
     public List<AppGroup> Groups { get; set; } = CreateDefaultGroups();
 
     public static Config Load(string path)
@@ -73,6 +74,7 @@ public sealed class Config
 
         config.Language ??= "vi";
         config.UpdateFolder ??= "";
+        config.BackgroundImage ??= "";
         if (string.IsNullOrWhiteSpace(config.UpdateRepo)) config.UpdateRepo = DefaultRepo; // bản 1.1.0 lưu chuỗi rỗng
         config.Groups ??= [];
         config.Groups = config.Groups.Where(group => group is not null).ToList();
