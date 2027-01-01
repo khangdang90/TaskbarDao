@@ -15,7 +15,7 @@
     <!-- Dọn bộ nhớ sớm: app nhỏ, không cần vùng đệm lớn theo số nhân CPU -->
     <ConcurrentGarbageCollection>false</ConcurrentGarbageCollection>
     <NoWarn>$(NoWarn);WFO0003</NoWarn>
-    <Version>1.2.6</Version>
+    <Version>1.2.7</Version>
     <!-- Tên hiện trong Task Manager. Product phải giữ là TaskbarDao: các bản cũ dựa vào đó để nhận bản mới -->
     <AssemblyTitle>Window Islands Taskbar</AssemblyTitle>
     <Authors>KHANGDANG</Authors>

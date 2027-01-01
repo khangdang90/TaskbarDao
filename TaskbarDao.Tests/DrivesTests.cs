@@ -16,6 +16,10 @@ public class DrivesTests
         Assert.Equal(drives.Count, drives.Select(d => d.Letter).Distinct().Count());
     }
 
+    [Fact]
+    public void Get_OWindowsKhongPhaiOCamRoi() =>
+        Assert.False(Drives.Get().Single(d => d.Letter == Path.GetPathRoot(Environment.SystemDirectory)!.TrimEnd('\\')).Removable);
+
     [Theory]
     [InlineData(1000, 250, 75)]
     [InlineData(1000, 1000, 0)]

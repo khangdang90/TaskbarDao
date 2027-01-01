@@ -186,6 +186,12 @@ public partial class BarWindow
                 content.Children.Add(new TextBlock { FontSize = 10.5, HorizontalAlignment = HorizontalAlignment.Center });
                 var b = new Button { Style = (Style)FindResource("Btn"), Content = content, Tag = d.Letter, Padding = new Thickness(5, 0, 5, 0) };
                 b.Click += (_, _) => Launch("explorer.exe", d.Letter + "\\");
+                b.MouseRightButtonUp += (s, e) =>
+                {
+                    if (!_drives.Any(x => x.Letter == d.Letter && x.Removable)) return; // ổ trong máy: vẫn mở menu của đảo
+                    e.Handled = true;
+                    OpenMenu(s, Entry(T($"Thoát ổ {d.Letter}", $"Eject {d.Letter}"), () => EjectDrive(d.Letter)));
+                };
                 DriveButtons.Children.Add(b);
             }
         }
@@ -197,6 +203,21 @@ public partial class BarWindow
             SetTip(b, $"{d.Letter} {d.Label}".TrimEnd() + (d.UsedPercent is { } u ? T($" · đã dùng {u}%", $" · {u}% used") : "")
                 + (d.FreeBytes is { } free ? T(" · còn trống ", " · free ") + DailyTraffic.Format(free) : ""));
         }
+    }
+
+    async void EjectDrive(string letter)
+    {
+        // Lệnh Eject của Explorer cần luồng STA riêng; chờ ở đó để thanh không đứng.
+        var result = new TaskCompletionSource<bool>();
+        var t = new Thread(() => { try { result.SetResult(Drives.Eject(letter)); } catch (Exception e) { result.SetException(e); } }) { IsBackground = true };
+        t.SetApartmentState(ApartmentState.STA);
+        t.Start();
+        bool done = false;
+        try { done = await result.Task; } catch (COMException) { } // Explorer đang khởi động lại: báo như chưa thoát được
+        _drives = await Task.Run(Drives.Get);
+        ShowDrives(); // thoát được thì nút của ổ biến mất ngay
+        if (!done) MessageBox.Show(T($"Chưa thoát được ổ {letter}, đừng rút vội.\n\nHãy đóng file và cửa sổ đang dùng ổ này rồi thử lại.",
+            $"Could not eject {letter}. Do not unplug it yet.\n\nClose any files and windows using this drive, then try again."), App.DisplayName);
     }
 
     static Native.SHQUERYRBINFO QueryRecycleBin()

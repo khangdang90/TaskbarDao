@@ -1,4 +1,4 @@
-# Window Islands Taskbar 1.2.6
+# Window Islands Taskbar 1.2.7
 
 Tên cũ: TaskbarDao. File exe, kho GitHub và thư mục cài đặt vẫn dùng tên cũ để nút Cập nhật chạy tiếp được.
 
@@ -15,6 +15,7 @@ Thoát: chuột phải vào nền đảo hoặc nút Start, chọn **Thoát, tr�
 | Muốn | Làm |
 |---|---|
 | Mở ổ đĩa | Bấm nút `C:`, `D:`… cạnh kính lúp. Thanh hiện đúng các ổ đang có trên máy; cắm hoặc rút USB thì nút tự thêm, bớt sau vài giây. Số % bên dưới là phần **đã dùng**. Rê chuột để xem tên ổ và dung lượng trống |
+| Thoát ổ cắm rời | Chuột phải vào nút của USB, ổ cứng cắm ngoài, thẻ nhớ hoặc đĩa, chọn **Thoát ổ**. Nút biến mất là rút được. Nút còn đó thì đừng rút: đóng file đang mở rồi thử lại. |
 | Mở Thùng rác | Bấm icon thùng rác cạnh các nút ổ đĩa; dung lượng rác hiện ở dưới, thùng trống thì không hiện số. Chuột phải để **Dọn sạch Thùng rác…**; Windows hỏi lại trước, xóa rồi thì **không lấy lại được** |
 | Ghim app vào nhóm | Mở app, chuột phải vào icon của nó, chọn **Ghim vào nhóm**. Web app cài từ Chrome, Edge, Cốc Cốc được ghim riêng từng app. Shortcut hoặc file `.bat`: chuột phải vào tên nhóm, chọn **Ghim file hoặc shortcut…** |
 | Mở hoặc bỏ ghim app | Bấm tên nhóm |
