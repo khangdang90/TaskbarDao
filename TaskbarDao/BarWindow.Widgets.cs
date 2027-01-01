@@ -55,6 +55,7 @@ public partial class BarWindow
             ShowBattery();
             if (tick % 3 == 0) await UpdateGlass();
             if (tick % 3 == 0) { _drives = await Task.Run(Drives.Get); ShowDrives(); }
+            if (tick % 3 == 0) ShowRecycleBin(await Task.Run(QueryRecycleBin));
             if (tick % 3 == 0) ShowWifi(await Task.Run(Network.Get));
             if (SyncForeground()) RefreshWindows(); // phòng khi lỡ mất sự kiện
             RefreshIcons();
@@ -72,8 +73,8 @@ public partial class BarWindow
     void ShowNetwork(StatsSample s)
     {
         var lines = new List<string>();
-        if (_config.ShowDownload) lines.Add("↓ " + SystemStats.FormatRate(s.DownBytesPerSec));
         if (_config.ShowUpload) lines.Add("↑ " + SystemStats.FormatRate(s.UpBytesPerSec));
+        if (_config.ShowDownload) lines.Add("↓ " + SystemStats.FormatRate(s.DownBytesPerSec));
         NetRate.Text = string.Join("\n", lines);
         NetRate.Visibility = Show(lines.Count > 0);
         NetDay.Text = T("Hôm nay", "Today") + "\n" + DailyTraffic.Format(_traffic.Bytes);
@@ -82,7 +83,7 @@ public partial class BarWindow
 
     void ShowWifi(NetworkState? n)
     {
-        WifiButton.Content = n switch
+        WifiGlyph.Text = n switch
         {
             null => "\uF384",               // không có mạng
             { Bars: null } => "\uE839",     // dây mạng
@@ -91,6 +92,8 @@ public partial class BarWindow
             { Bars: 2 } => "\uE873",
             _ => "\uE872",
         };
+        WifiName.Text = n?.Name;
+        WifiName.Visibility = Show(n is { Bars: not null }); // chỉ Wi-Fi mới có tên; dây mạng thì để icon
         WifiButton.Foreground = n is { Internet: true } ? Foreground : Brushes.Orange;
         var state = n == null ? T("Không có mạng", "Not connected")
             : n.Name + (n.Internet ? "" : T(" (không có Internet)", " (no Internet)"));
@@ -140,22 +143,44 @@ public partial class BarWindow
 
     void ShowDrives()
     {
-        // Chỉ dựng lại nút khi thêm hoặc bớt ổ; còn lại chỉ cập nhật dung lượng trong chú thích.
+        // Chỉ dựng lại nút khi thêm hoặc bớt ổ; còn lại chỉ cập nhật dung lượng.
         if (!DriveButtons.Children.Cast<Button>().Select(b => (string)b.Tag).SequenceEqual(_drives.Select(d => d.Letter)))
         {
             DriveButtons.Children.Clear();
             foreach (var d in _drives)
             {
-                var content = new StackPanel(); // chữ ổ nằm dưới icon cho hẹp
-                content.Children.Add(new TextBlock { Text = "\uEDA2", FontFamily = (FontFamily)FindResource("Glyphs"), FontSize = 15, HorizontalAlignment = HorizontalAlignment.Center });
-                content.Children.Add(new TextBlock { Text = d.Letter, FontSize = 11, Margin = new Thickness(0, -2, 0, 0), HorizontalAlignment = HorizontalAlignment.Center });
-                var b = new Button { Style = (Style)FindResource("Btn"), Content = content, Tag = d.Letter };
+                var top = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center };
+                top.Children.Add(new TextBlock { Text = "\uEDA2", FontFamily = (FontFamily)FindResource("Glyphs"), FontSize = 15, VerticalAlignment = VerticalAlignment.Center });
+                top.Children.Add(new TextBlock { Text = d.Letter, FontSize = 11, Margin = new Thickness(3, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center });
+                var content = new StackPanel(); // % đã dùng nằm dưới icon và chữ ổ cho hẹp
+                content.Children.Add(top);
+                content.Children.Add(new TextBlock { FontSize = 10.5, HorizontalAlignment = HorizontalAlignment.Center });
+                var b = new Button { Style = (Style)FindResource("Btn"), Content = content, Tag = d.Letter, Padding = new Thickness(5, 0, 5, 0) };
                 b.Click += (_, _) => Launch("explorer.exe", d.Letter + "\\");
                 DriveButtons.Children.Add(b);
             }
         }
         foreach (var (b, d) in DriveButtons.Children.Cast<Button>().Zip(_drives))
-            SetTip(b, $"{d.Letter} {d.Label}".TrimEnd() + (d.FreeBytes is { } free ? T(" · còn trống ", " · free ") + DailyTraffic.Format(free) : ""));
+        {
+            var used = (TextBlock)((StackPanel)b.Content).Children[1];
+            used.Text = d.UsedPercent + "%";
+            used.Visibility = Show(d.UsedPercent != null);
+            SetTip(b, $"{d.Letter} {d.Label}".TrimEnd() + (d.UsedPercent is { } u ? T($" · đã dùng {u}%", $" · {u}% used") : "")
+                + (d.FreeBytes is { } free ? T(" · còn trống ", " · free ") + DailyTraffic.Format(free) : ""));
+        }
+    }
+
+    static Native.SHQUERYRBINFO QueryRecycleBin()
+    {
+        var bin = new Native.SHQUERYRBINFO { cbSize = Marshal.SizeOf<Native.SHQUERYRBINFO>() };
+        Native.SHQueryRecycleBin(null, ref bin);
+        return bin;
+    }
+
+    void ShowRecycleBin(Native.SHQUERYRBINFO bin)
+    {
+        RecycleBinSize.Text = bin.i64Size < 1048576 ? "<1 MB" : DailyTraffic.Format(bin.i64Size);
+        RecycleBinSize.Visibility = Show(bin.i64NumItems > 0); // thùng trống thì chỉ còn icon
     }
 
     void ShowDesktops()
@@ -202,8 +227,7 @@ public partial class BarWindow
     void RecycleBin_RightClick(object s, MouseButtonEventArgs e)
     {
         e.Handled = true; // không mở thêm menu của đảo
-        var bin = new Native.SHQUERYRBINFO { cbSize = Marshal.SizeOf<Native.SHQUERYRBINFO>() };
-        Native.SHQueryRecycleBin(null, ref bin);
+        var bin = QueryRecycleBin();
         if (bin.i64NumItems == 0) { OpenMenu(s, new MenuItem { Header = T("Thùng rác trống", "Recycle Bin is empty"), IsEnabled = false }); return; }
         OpenMenu(s,
             new MenuItem { Header = $"{bin.i64NumItems} {T("mục", "item(s)")} · {DailyTraffic.Format(bin.i64Size)}", IsEnabled = false },
@@ -430,7 +454,7 @@ public partial class BarWindow
         Tip(PlayButton, "Phát / dừng", "Play / pause");
         Tip(NextButton, "Bài sau", "Next track");
         CpuRam.ToolTip = T("CPU và RAM đang dùng", "CPU and RAM usage");
-        NetRate.ToolTip = T("Tốc độ mạng: ↓ download, ↑ upload", "Network speed: ↓ download, ↑ upload");
+        NetRate.ToolTip = T("Tốc độ mạng: ↑ upload, ↓ download", "Network speed: ↑ upload, ↓ download");
         NetDay.ToolTip = T("Tổng download hôm nay, tính trong lúc thanh này đang chạy", "Downloaded today, counted while this bar is running");
         Tip(BatteryButton, "Pin. Bấm: mở cài đặt nhanh", "Battery. Click: open quick settings");
         Tip(LocalButton, "Ngày giờ hiện tại và múi giờ. Bấm: xem giờ UTC", "Local date, time and zone. Click: show UTC time");

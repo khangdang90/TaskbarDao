@@ -1,4 +1,4 @@
-# Window Islands Taskbar 1.2.3
+# Window Islands Taskbar 1.2.4
 
 Tên cũ: TaskbarDao. File exe, kho GitHub và thư mục cài đặt vẫn dùng tên cũ để nút Cập nhật chạy tiếp được.
 
@@ -14,13 +14,13 @@ Thoát: chuột phải vào nền đảo hoặc nút Start, chọn **Thoát, tr�
 
 | Muốn | Làm |
 |---|---|
-| Mở ổ đĩa | Bấm nút `C:`, `D:`… cạnh kính lúp. Thanh hiện đúng các ổ đang có trên máy; cắm hoặc rút USB thì nút tự thêm, bớt sau vài giây. Rê chuột để xem tên ổ và dung lượng trống |
-| Mở Thùng rác | Bấm icon thùng rác cạnh các nút ổ đĩa. Chuột phải để **Dọn sạch Thùng rác…**; Windows hỏi lại trước, xóa rồi thì **không lấy lại được** |
+| Mở ổ đĩa | Bấm nút `C:`, `D:`… cạnh kính lúp. Thanh hiện đúng các ổ đang có trên máy; cắm hoặc rút USB thì nút tự thêm, bớt sau vài giây. Số % bên dưới là phần **đã dùng**. Rê chuột để xem tên ổ và dung lượng trống |
+| Mở Thùng rác | Bấm icon thùng rác cạnh các nút ổ đĩa; dung lượng rác hiện ở dưới, thùng trống thì không hiện số. Chuột phải để **Dọn sạch Thùng rác…**; Windows hỏi lại trước, xóa rồi thì **không lấy lại được** |
 | Ghim app vào nhóm | Mở app, chuột phải vào icon của nó, chọn **Ghim vào nhóm** |
 | Mở hoặc bỏ ghim app | Bấm tên nhóm |
 | Đổi tên, thêm, xóa, chuyển chỗ nhóm | Chuột phải vào tên nhóm. Đã xóa hết nhóm thì chuột phải vào nền đảo, chọn **Thêm nhóm…** |
 | Thu nhỏ / mở lại cửa sổ | Bấm icon của cửa sổ |
-| Xem và chọn Wi-Fi | Icon sóng ở đảo phải: rê chuột xem tên mạng, bấm để mở danh sách Wi-Fi. Màu cam là không có Internet |
+| Xem và chọn Wi-Fi | Icon sóng ở đảo phải, tên mạng ở dưới (tên dài bị cắt thì rê chuột để xem đủ); bấm để mở danh sách Wi-Fi. Màu cam là không có Internet |
 | Bật / tắt tốc độ download, upload, tổng hôm nay | Chuột phải vào nền đảo |
 | Tự chạy khi bật máy | Chuột phải vào nền đảo, chọn **Tự chạy cùng Windows** (mặc định tắt). Đặt file exe ở chỗ cố định trước khi bật; chuyển chỗ khác thì bật lại |
 | Đổi ngôn ngữ của thanh | Bấm nút `VI` / `EN` ở đảo phải |

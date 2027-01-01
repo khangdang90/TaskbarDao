@@ -25,7 +25,7 @@
       <Setter Property="Template">
         <Setter.Value>
           <ControlTemplate TargetType="Button">
-            <Border x:Name="Bg" Background="{TemplateBinding Background}" CornerRadius="9" Padding="{TemplateBinding Padding}">
+            <Border x:Name="Bg" Background="{TemplateBinding Background}" CornerRadius="6" Padding="{TemplateBinding Padding}">
               <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
             </Border>
             <ControlTemplate.Triggers>
@@ -69,7 +69,12 @@
         </Button>
         <Button x:Name="SearchButton" Style="{StaticResource GlyphBtn}" Click="Search_Click" Content="&#xE721;"/>
         <StackPanel x:Name="DriveButtons" Orientation="Horizontal"/>
-        <Button x:Name="RecycleBinButton" Style="{StaticResource GlyphBtn}" Click="RecycleBin_Click" MouseRightButtonUp="RecycleBin_RightClick" Content="&#xE74D;"/>
+        <Button x:Name="RecycleBinButton" Style="{StaticResource Btn}" Padding="5,0" Click="RecycleBin_Click" MouseRightButtonUp="RecycleBin_RightClick">
+          <StackPanel>
+            <TextBlock Text="&#xE74D;" FontFamily="{StaticResource Glyphs}" FontSize="15" HorizontalAlignment="Center"/>
+            <TextBlock x:Name="RecycleBinSize" FontSize="10.5" HorizontalAlignment="Center" Visibility="Collapsed"/>
+          </StackPanel>
+        </Button>
         <StackPanel x:Name="Desktops" Orientation="Horizontal"/>
         <StackPanel x:Name="MediaPanel" Orientation="Horizontal" Visibility="Collapsed">
           <Border Style="{StaticResource Sep}"/>
@@ -126,11 +131,16 @@
         <TextBlock x:Name="NetRate" Width="76" VerticalAlignment="Center" FontSize="11"/>
         <TextBlock x:Name="NetDay" Width="60" VerticalAlignment="Center" FontSize="11"/>
         <Border Style="{StaticResource Sep}"/>
-        <Button x:Name="WifiButton" Style="{StaticResource GlyphBtn}" Click="Wifi_Click"/>
-        <Button x:Name="BatteryButton" Style="{StaticResource Btn}" Click="QuickSettings_Click">
-          <StackPanel Orientation="Horizontal">
-            <TextBlock x:Name="BatteryGlyph" FontFamily="{StaticResource Glyphs}" FontSize="17" VerticalAlignment="Center"/>
-            <TextBlock x:Name="BatteryText" Margin="5,0,0,0" VerticalAlignment="Center"/>
+        <Button x:Name="WifiButton" Style="{StaticResource Btn}" Click="Wifi_Click" Padding="5,0">
+          <StackPanel>
+            <TextBlock x:Name="WifiGlyph" FontFamily="{StaticResource Glyphs}" FontSize="15" HorizontalAlignment="Center"/>
+            <TextBlock x:Name="WifiName" MaxWidth="64" FontSize="10.5" TextTrimming="CharacterEllipsis" HorizontalAlignment="Center"/>
+          </StackPanel>
+        </Button>
+        <Button x:Name="BatteryButton" Style="{StaticResource Btn}" Click="QuickSettings_Click" Padding="5,0">
+          <StackPanel>
+            <TextBlock x:Name="BatteryGlyph" FontFamily="{StaticResource Glyphs}" FontSize="15" HorizontalAlignment="Center"/>
+            <TextBlock x:Name="BatteryText" FontSize="10.5" HorizontalAlignment="Center"/>
           </StackPanel>
         </Button>
         <Border Style="{StaticResource Sep}"/>

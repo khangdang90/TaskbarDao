@@ -108,21 +108,25 @@ public sealed class Glass
         return image;
     }
 
+    /// <summary>Độ bo góc của đảo, theo đơn vị WPF. Đảo cao 46, nên 23 là tròn hẳn hai đầu.</summary>
+    const double Corner = 10;
+
     public byte[] Pixels(int left, int top, int width, int height)
     {
         var result = new byte[width * height * 4];
-        double halfW = width / 2.0, halfH = height / 2.0, radius = Math.Min(halfW, halfH);
-        double bezel = radius * 0.85, thick = 20 * _scale, gap = 5 * _scale, rimWidth = 1.5 * _scale;
+        double halfW = width / 2.0, halfH = height / 2.0, half = Math.Min(halfW, halfH), radius = Math.Min(Corner * _scale, half);
+        double bezel = half * 0.85, thick = 20 * _scale, gap = 5 * _scale, rimWidth = 1.5 * _scale;
         Span<double> color = stackalloc double[3];
         for (int y = 0; y < height; y++)
             for (int x = 0; x < width; x++)
             {
                 double px = x + 0.5 - halfW, py = y + 0.5 - halfH;
                 // Khoảng cách tới mép và hướng vuông góc với mép.
-                double qx = Math.Abs(px) - halfW + radius, qy = Math.Abs(py) - halfH + radius, nx, ny, depth;
-                if (qx > 0 && qy > 0) { double q = Math.Sqrt(qx * qx + qy * qy); (nx, ny, depth) = (qx / q, qy / q, radius - q); }
-                else if (qx > qy) (nx, ny, depth) = (1, 0, radius - qx);
-                else (nx, ny, depth) = (0, 1, radius - qy);
+                double qx = Math.Abs(px) - halfW + radius, qy = Math.Abs(py) - halfH + radius;
+                double depth = radius - (qx > 0 && qy > 0 ? Math.Sqrt(qx * qx + qy * qy) : Math.Max(qx, qy));
+                // Hướng đổi dần trên cả nửa chiều cao, để hình bẻ cong ở góc không bị gãy nếp.
+                double hx = Math.Max(0, Math.Abs(px) - halfW + half), hy = Math.Max(0, Math.Abs(py) - halfH + half), h = Math.Sqrt(hx * hx + hy * hy);
+                double nx = h > 0 ? hx / h : 0, ny = h > 0 ? hy / h : 1;
                 double cover = Math.Clamp(depth + 0.5, 0, 1);
                 if (cover == 0) continue;
                 nx *= Math.Sign(px); ny *= Math.Sign(py);
