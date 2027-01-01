@@ -157,11 +157,13 @@ public partial class BarWindow : Window
     }
 
     /// <summary>App có thể đổi icon sau khi mở: web app của Chrome mở ra với icon trống rồi mới có icon thật.</summary>
-    void RefreshIcons()
+    async Task RefreshIcons()
     {
-        foreach (var item in _windows)
+        var items = _windows.ToList();
+        // App đang treo trả lời chậm, nên hỏi ở luồng phụ để thanh không khựng.
+        var icons = await Task.Run(() => items.ConvertAll(x => WindowList.GetIconHandle(x.Handle)));
+        foreach (var (item, icon) in items.Zip(icons))
         {
-            var icon = WindowList.GetIconHandle(item.Handle);
             if (icon == item.IconHandle || WindowList.GetIcon(item.Handle, icon) is not { } image) continue;
             item.IconHandle = icon;
             item.Icon = image;

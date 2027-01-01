@@ -37,8 +37,12 @@ public sealed class DailyTraffic
     public void Save()
     {
         // Ghi ra file tạm rồi đổi tên, để mất điện giữa chừng không làm hỏng số cũ.
-        File.WriteAllText(_path + ".tmp", JsonSerializer.Serialize(new Saved(_date, Bytes)));
-        File.Move(_path + ".tmp", _path, true);
+        try
+        {
+            File.WriteAllText(_path + ".tmp", JsonSerializer.Serialize(new Saved(_date, Bytes)));
+            File.Move(_path + ".tmp", _path, true);
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { } // file đang bị app khác giữ: lần sau ghi lại
     }
 
     public static string Format(long bytes)

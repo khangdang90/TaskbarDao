@@ -59,7 +59,7 @@ public partial class BarWindow
             if (tick % 3 == 0) ShowRecycleBin(await Task.Run(QueryRecycleBin));
             if (tick % 3 == 0) ShowWifi(await Task.Run(Network.Get));
             if (SyncForeground()) RefreshWindows(); // phòng khi lỡ mất sự kiện
-            RefreshIcons();
+            await RefreshIcons();
             ShowClocks();
             ShowDesktops();
             ShowMedia(await _media.GetAsync());

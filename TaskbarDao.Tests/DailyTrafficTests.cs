@@ -35,6 +35,18 @@ public sealed class DailyTrafficTests : IDisposable
         Assert.Equal(0, new DailyTraffic(_path, Day1).Bytes);
     }
 
+    [Fact]
+    public void Locked_file_is_skipped_and_saved_next_time()
+    {
+        var a = new DailyTraffic(_path, Day1);
+        a.Add(100, Day1); a.Save();
+        a.Add(50, Day1);
+        using (new FileStream(_path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite)) a.Save(); // app khác đang giữ file
+        Assert.Equal(100, new DailyTraffic(_path, Day1).Bytes);
+        a.Save();
+        Assert.Equal(150, new DailyTraffic(_path, Day1).Bytes);
+    }
+
     [Theory]
     [InlineData(0, "0 MB")]
     [InlineData(5242880, "5 MB")]

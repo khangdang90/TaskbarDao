@@ -1,4 +1,4 @@
-# Window Islands Taskbar 1.3.0
+# Window Islands Taskbar 1.3.1
 
 Tên cũ: TaskbarDao. File exe, kho GitHub và thư mục cài đặt vẫn dùng tên cũ để nút Cập nhật chạy tiếp được.
 

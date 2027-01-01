@@ -1,6 +1,8 @@
 using System.Diagnostics;
 using System.Globalization;
 using System.Windows;
+using System.Windows.Interop;
+using System.Windows.Media;
 using TaskbarDao.Services;
 
 namespace TaskbarDao;
@@ -17,6 +19,8 @@ public partial class App : Application
     protected override void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
+        // Thanh nhỏ nên vẽ bằng CPU là đủ; dùng card đồ họa thì driver chiếm thêm khoảng 100 MB RAM.
+        RenderOptions.ProcessRenderMode = RenderMode.SoftwareOnly;
 
         // Chế độ canh gác: chờ tiến trình chính biến mất rồi trả lại taskbar gốc.
         if (e.Args is ["--watchdog", var pid, var state])
