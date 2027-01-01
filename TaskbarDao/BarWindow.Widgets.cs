@@ -9,6 +9,7 @@ using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
+using System.Windows.Media.Animation;
 using System.Windows.Threading;
 using TaskbarDao.Services;
 
@@ -98,6 +99,34 @@ public partial class BarWindow
         var state = n == null ? T("Không có mạng", "Not connected")
             : n.Name + (n.Internet ? "" : T(" (không có Internet)", " (no Internet)"));
         SetTip(WifiButton, state + T(". Bấm: chọn Wi-Fi", ". Click: choose Wi-Fi"));
+    }
+
+    /// <summary>Tên Wi-Fi bị cắt thì cho chữ chạy tới cuối rồi chạy về, lặp lại đến khi chuột rời đi.</summary>
+    void Wifi_MouseEnter(object s, MouseEventArgs e)
+    {
+        double shown = WifiNameArea.ActualWidth;
+        WifiName.MaxWidth = double.PositiveInfinity;
+        WifiName.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+        double hidden = WifiName.DesiredSize.Width - shown;
+        if (hidden < 1) { WifiName.MaxWidth = 64; return; } // tên đã hiện đủ
+        WifiNameArea.Width = shown; // giữ nguyên bề rộng nút
+        var run = TimeSpan.FromSeconds(hidden / 30);
+        var hold = TimeSpan.FromSeconds(0.7);
+        var move = new DoubleAnimationUsingKeyFrames { AutoReverse = true, RepeatBehavior = RepeatBehavior.Forever };
+        move.KeyFrames.Add(new DiscreteDoubleKeyFrame(0, TimeSpan.Zero));
+        move.KeyFrames.Add(new LinearDoubleKeyFrame(0, hold));
+        move.KeyFrames.Add(new LinearDoubleKeyFrame(-hidden, hold + run));
+        move.KeyFrames.Add(new LinearDoubleKeyFrame(-hidden, hold + run + hold));
+        var shift = new TranslateTransform();
+        WifiName.RenderTransform = shift;
+        shift.BeginAnimation(TranslateTransform.XProperty, move);
+    }
+
+    void Wifi_MouseLeave(object s, MouseEventArgs e)
+    {
+        WifiName.RenderTransform = null;
+        WifiName.MaxWidth = 64;
+        WifiNameArea.Width = double.NaN;
     }
 
     static void SetTip(FrameworkElement e, string text)

@@ -131,10 +131,12 @@
         <TextBlock x:Name="NetRate" Width="76" VerticalAlignment="Center" FontSize="11"/>
         <TextBlock x:Name="NetDay" Width="60" VerticalAlignment="Center" FontSize="11"/>
         <Border Style="{StaticResource Sep}"/>
-        <Button x:Name="WifiButton" Style="{StaticResource Btn}" Click="Wifi_Click" Padding="5,0">
+        <Button x:Name="WifiButton" Style="{StaticResource Btn}" Click="Wifi_Click" Padding="5,0" ToolTipService.Placement="Top" MouseEnter="Wifi_MouseEnter" MouseLeave="Wifi_MouseLeave">
           <StackPanel>
             <TextBlock x:Name="WifiGlyph" FontFamily="{StaticResource Glyphs}" FontSize="15" HorizontalAlignment="Center"/>
-            <TextBlock x:Name="WifiName" MaxWidth="64" FontSize="10.5" TextTrimming="CharacterEllipsis" HorizontalAlignment="Center"/>
+            <StackPanel x:Name="WifiNameArea" Orientation="Horizontal" MaxWidth="64" ClipToBounds="True" HorizontalAlignment="Center">
+              <TextBlock x:Name="WifiName" MaxWidth="64" FontSize="10.5" TextTrimming="CharacterEllipsis"/>
+            </StackPanel>
           </StackPanel>
         </Button>
         <Button x:Name="BatteryButton" Style="{StaticResource Btn}" Click="QuickSettings_Click" Padding="5,0">
