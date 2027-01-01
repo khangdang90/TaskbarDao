@@ -1,12 +1,10 @@
-# Đưa TaskbarDao lên Microsoft Store
+# Đưa Window Islands Taskbar lên Microsoft Store
 
 Gói để nộp là `TaskbarDao-Store.msix`, lấy ở mục Artifacts của lần chạy **store** trên GitHub Actions. Gói chưa ký, vì Store tự ký sau khi duyệt, nên không cài trực tiếp được.
 
 ## Làm một lần
 
-1. Trong Partner Center, tạo app mới loại **MSIX** và giữ tên `TaskbarDao`.
-2. Mở **Product identity**, so ba giá trị với `store/identity.json`. Phải khớp từng ký tự. `name` đang là giá trị đoán, chờ xác nhận sau khi giữ tên.
-3. Nếu có sửa thì build lại.
+Đã xong ngày 2027-01-01: giữ tên `Window Islands Taskbar` trong Partner Center và chép ba giá trị **Product identity** vào `store/identity.json`. Ba giá trị phải khớp từng ký tự, nếu không Store từ chối gói. Phải nộp trong ba tháng kể từ ngày giữ tên, nếu không sẽ mất tên.
 
 ## Mỗi lần nộp
 

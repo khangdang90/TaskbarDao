@@ -1,6 +1,6 @@
 # Privacy policy / Chính sách riêng tư
 
-_TaskbarDao for Windows, by Khang Dang_
+_Window Islands Taskbar (TaskbarDao) for Windows, by Khang Dang_
 
 ## English
 

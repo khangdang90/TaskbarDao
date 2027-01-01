@@ -6,7 +6,7 @@
 
 **Description:**
 
-TaskbarDao hides the Windows taskbar while it is running and shows its own bar in three floating parts. Exit the app and the Windows taskbar comes back as it was.
+Window Islands Taskbar hides the Windows taskbar while it is running and shows its own bar in three floating parts. Exit the app and the Windows taskbar comes back as it was.
 
 - Left: Start, search, a button for every drive, Recycle Bin, music controls
 - Middle: your pinned app groups and open windows
@@ -20,7 +20,7 @@ Good to know: the bar shows on the main screen only. Icons of other apps in the 
 
 No ads, no account, nothing collected.
 
-**Search terms:** taskbar, dock, launcher, system monitor, network speed, UTC clock, drives
+**Search terms:** taskbar, taskbar island, islands, launcher, system monitor, network speed, UTC clock
 
 ## Tiếng Việt
 
@@ -28,7 +28,7 @@ No ads, no account, nothing collected.
 
 **Mô tả:**
 
-Khi đang chạy, TaskbarDao ẩn taskbar của Windows và hiện thanh riêng gồm ba phần nổi. Thoát app là taskbar của Windows hiện lại như cũ.
+Khi đang chạy, Window Islands Taskbar ẩn taskbar của Windows và hiện thanh riêng gồm ba phần nổi. Thoát app là taskbar của Windows hiện lại như cũ.
 
 - Trái: Start, tìm kiếm, nút cho từng ổ đĩa, Thùng rác, điều khiển nhạc
 - Giữa: nhóm app đã ghim và các cửa sổ đang mở

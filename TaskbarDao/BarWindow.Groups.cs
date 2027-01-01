@@ -55,7 +55,7 @@ public partial class BarWindow
         if (g.Apps.Count > 0 && MessageBox.Show(this,
                 T($"Xóa nhóm \"{GroupName(g)}\" cùng {g.Apps.Count} app đã ghim?\nApp trên máy không bị gỡ.",
                   $"Delete group \"{GroupName(g)}\" and its {g.Apps.Count} pinned app(s)?\nThe apps stay installed."),
-                "TaskbarDao", MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No) != MessageBoxResult.Yes) return;
+                App.DisplayName, MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No) != MessageBoxResult.Yes) return;
         _config.Groups.Remove(g);
         GroupsChanged();
     }

@@ -7,6 +7,9 @@ namespace TaskbarDao;
 
 public partial class App : Application
 {
+    /// <summary>Tên hiện cho người dùng. File exe, kho GitHub và thư mục dữ liệu vẫn tên TaskbarDao để nút Cập nhật và cài đặt cũ dùng tiếp được.</summary>
+    public const string DisplayName = "Window Islands Taskbar";
+
     Mutex? _single;
     BarWindow? _bar;
     int _originalState, _watchdogId;
@@ -62,9 +65,9 @@ public partial class App : Application
         if (config.ReplaceAccepted) return true;
         bool vi = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "vi";
         var answer = MessageBox.Show(vi
-            ? "TaskbarDao sẽ ẩn taskbar của Windows và hiện thanh mới thay vào đó.\n\nThoát TaskbarDao (chuột phải vào thanh, chọn Thoát) là taskbar của Windows hiện lại như cũ.\n\nBạn đồng ý chứ?"
-            : "TaskbarDao will hide the Windows taskbar and show its own bar instead.\n\nExit TaskbarDao (right-click the bar, choose Exit) and the Windows taskbar comes back as it was.\n\nDo you want to continue?",
-            "TaskbarDao", MessageBoxButton.YesNo, MessageBoxImage.Question);
+            ? DisplayName + " sẽ ẩn taskbar của Windows và hiện thanh mới thay vào đó.\n\nThoát app (chuột phải vào thanh, chọn Thoát) là taskbar của Windows hiện lại như cũ.\n\nBạn đồng ý chứ?"
+            : DisplayName + " will hide the Windows taskbar and show its own bar instead.\n\nExit the app (right-click the bar, choose Exit) and the Windows taskbar comes back as it was.\n\nDo you want to continue?",
+            DisplayName, MessageBoxButton.YesNo, MessageBoxImage.Question);
         if (answer != MessageBoxResult.Yes) return false;
         config.ReplaceAccepted = true;
         config.Language = vi ? "vi" : "en";

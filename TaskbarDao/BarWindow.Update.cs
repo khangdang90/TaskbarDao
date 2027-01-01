@@ -62,7 +62,7 @@ public partial class BarWindow
 
     void ChooseUpdateFolder()
     {
-        var dialog = new Microsoft.Win32.OpenFolderDialog { Title = T("Chọn thư mục chứa bản TaskbarDao mới", "Choose the folder with new TaskbarDao versions") };
+        var dialog = new Microsoft.Win32.OpenFolderDialog { Title = T("Chọn thư mục chứa bản mới của app", "Choose the folder with new versions of the app") };
         if (dialog.ShowDialog() != true) return;
         _config.UpdateFolder = dialog.FolderName;
         SaveConfig();
@@ -89,7 +89,7 @@ public partial class BarWindow
         {
             UpdateProgress.Visibility = Visibility.Collapsed;
             SetUpdateBusy(false);
-            MessageBox.Show(T("Chưa cập nhật được, bản đang dùng vẫn giữ nguyên.\n\n", "Update failed, the current version is unchanged.\n\n") + x.Message, "TaskbarDao");
+            MessageBox.Show(T("Chưa cập nhật được, bản đang dùng vẫn giữ nguyên.\n\n", "Update failed, the current version is unchanged.\n\n") + x.Message, App.DisplayName);
         }
     }
 

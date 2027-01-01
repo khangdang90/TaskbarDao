@@ -82,7 +82,7 @@ Check ($null -ne (Bar)) "chọn Yes thì thanh hiện"
 Start-Sleep 4; Shot "2-thanh"
 Check (-not (NativeVisible)) "taskbar gốc đã ẩn"
 Check (Test-Path "$data\config.json") "cài đặt nằm trong thư mục riêng của gói"
-Check ($null -eq (Find Button "Update TaskbarDao")) "bản Store không có nút cập nhật"
+Check ($null -eq (Find Button "Update app")) "bản Store không có nút cập nhật"
 Check ($null -ne (Find Button "C:*")) "có nút ổ C:"
 
 # 2. Tự khởi động cùng Windows

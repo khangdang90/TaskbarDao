@@ -1,4 +1,6 @@
-# TaskbarDao 1.2.2
+# Window Islands Taskbar 1.2.3
+
+Tên cũ: TaskbarDao. File exe, kho GitHub và thư mục cài đặt vẫn dùng tên cũ để nút Cập nhật chạy tiếp được.
 
 Taskbar 3 đảo nổi cho Windows 10/11. Tác giả: KHANGDANG.
 

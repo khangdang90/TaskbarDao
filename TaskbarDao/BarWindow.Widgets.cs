@@ -344,8 +344,8 @@ public partial class BarWindow
             await Autostart.SetAsync(autostart.IsChecked);
             bool now = await Autostart.IsEnabledAsync();
             if (autostart.IsChecked && !now) // đã tắt trong Task Manager thì app không được tự bật lại
-                MessageBox.Show(T("Windows đang chặn. Hãy bật TaskbarDao trong Settings > Apps > Startup.",
-                    "Windows is blocking this. Turn on TaskbarDao in Settings > Apps > Startup."), "TaskbarDao");
+                MessageBox.Show(T("Windows đang chặn. Hãy bật app này trong Settings > Apps > Startup.",
+                    "Windows is blocking this. Turn on this app in Settings > Apps > Startup."), App.DisplayName);
             autostart.IsChecked = now;
         };
         var info = Assembly.GetExecutingAssembly();
@@ -361,7 +361,7 @@ public partial class BarWindow
             Entry(T("Mở file cấu hình", "Open config file"), () => { if (!File.Exists(ConfigPath)) SaveConfig(); Launch(ConfigPath, ""); }),
             Entry(T("Tải lại cấu hình", "Reload config"), LoadConfig),
             new Separator(),
-            new MenuItem { Header = $"TaskbarDao {version} · {author}", IsEnabled = false },
+            new MenuItem { Header = $"{App.DisplayName} {version} · {author}", IsEnabled = false },
             Entry(T("Thoát, trả lại taskbar gốc", "Exit and restore Windows taskbar"), Close));
     }
 
@@ -406,7 +406,7 @@ public partial class BarWindow
     void LoadConfig()
     {
         try { _config = Config.Load(ConfigPath); }
-        catch (IOException e) { MessageBox.Show(T("Không đọc được config.json:\n", "Cannot read config.json:\n") + e.Message, "TaskbarDao"); return; }
+        catch (IOException e) { MessageBox.Show(T("Không đọc được config.json:\n", "Cannot read config.json:\n") + e.Message, App.DisplayName); return; }
         ApplyLanguage();
     }
 
@@ -434,7 +434,7 @@ public partial class BarWindow
         NetDay.ToolTip = T("Tổng download hôm nay, tính trong lúc thanh này đang chạy", "Downloaded today, counted while this bar is running");
         Tip(BatteryButton, "Pin. Bấm: mở cài đặt nhanh", "Battery. Click: open quick settings");
         Tip(LocalButton, "Ngày giờ hiện tại và múi giờ. Bấm: xem giờ UTC", "Local date, time and zone. Click: show UTC time");
-        Tip(UpdateButton, "Cập nhật TaskbarDao", "Update TaskbarDao");
+        Tip(UpdateButton, "Cập nhật app", "Update app");
         Tip(CleanButton, "Dọn rác: %TEMP% và cache của Windows", "Clean up: %TEMP% and Windows cache");
         LanguageButton.Content = T("VI", "EN");
         Tip(LanguageButton, "Ngôn ngữ của thanh. Bấm: đổi sang tiếng Anh", "Bar language. Click: switch to Vietnamese");
@@ -457,7 +457,7 @@ public partial class BarWindow
         try { _config.Save(ConfigPath); }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
-            MessageBox.Show(T("Không lưu được config.json:\n", "Cannot save config.json:\n") + e.Message, "TaskbarDao");
+            MessageBox.Show(T("Không lưu được config.json:\n", "Cannot save config.json:\n") + e.Message, App.DisplayName);
         }
     }
 
@@ -466,7 +466,7 @@ public partial class BarWindow
         try { Process.Start(new ProcessStartInfo(path, arguments) { UseShellExecute = true })?.Dispose(); }
         catch (Exception e) when (e is Win32Exception or FileNotFoundException)
         {
-            MessageBox.Show($"{T("Không mở được:", "Cannot open:")}\n{path}\n\n{e.Message}", "TaskbarDao");
+            MessageBox.Show($"{T("Không mở được:", "Cannot open:")}\n{path}\n\n{e.Message}", App.DisplayName);
         }
     }
 }
