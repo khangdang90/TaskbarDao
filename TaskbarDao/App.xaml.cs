@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Globalization;
 using System.Windows;
 using TaskbarDao.Services;
 
@@ -39,6 +40,8 @@ public partial class App : Application
         _single = new Mutex(true, "TaskbarDao.SingleInstance", out bool first);
         if (!first) { Shutdown(); return; }
 
+        if (StoreApp.IsStore && !AskToReplace()) { Shutdown(); return; }
+
         _originalState = NativeTaskbar.RememberState();
         // Watchdog phải chạy TRƯỚC khi ẩn taskbar.
         using (var watchdog = Process.Start(new ProcessStartInfo(Environment.ProcessPath!)
@@ -50,6 +53,23 @@ public partial class App : Application
 
         _bar = new BarWindow();
         _bar.Show();
+    }
+
+    /// <summary>Quy định 10.2.8 của Store: phải hỏi trước khi đổi giao diện Windows. Chỉ hỏi lần đầu.</summary>
+    static bool AskToReplace()
+    {
+        var config = Config.Load(StoreApp.ConfigPath);
+        if (config.ReplaceAccepted) return true;
+        bool vi = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "vi";
+        var answer = MessageBox.Show(vi
+            ? "TaskbarDao sẽ ẩn taskbar của Windows và hiện thanh mới thay vào đó.\n\nThoát TaskbarDao (chuột phải vào thanh, chọn Thoát) là taskbar của Windows hiện lại như cũ.\n\nBạn đồng ý chứ?"
+            : "TaskbarDao will hide the Windows taskbar and show its own bar instead.\n\nExit TaskbarDao (right-click the bar, choose Exit) and the Windows taskbar comes back as it was.\n\nDo you want to continue?",
+            "TaskbarDao", MessageBoxButton.YesNo, MessageBoxImage.Question);
+        if (answer != MessageBoxResult.Yes) return false;
+        config.ReplaceAccepted = true;
+        config.Language = vi ? "vi" : "en";
+        config.Save(StoreApp.ConfigPath);
+        return true;
     }
 
     /// <summary>Mở bản mới vừa thay; nó tự chờ bản này thoát xong.</summary>

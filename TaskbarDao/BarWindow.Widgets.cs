@@ -19,11 +19,8 @@ public partial class BarWindow
 {
     const ushort VkWin = 0x5B, VkS = 0x53, VkA = 0x41, VkN = 0x4E;
 
-    // %APPDATA%\TaskbarDao; CreateDirectory không làm gì nếu thư mục đã có.
-    static readonly string DataFolder = Directory.CreateDirectory(
-        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "TaskbarDao")).FullName;
-    static readonly string ConfigPath = Path.Combine(DataFolder, "config.json");
-    static readonly string TrafficPath = Path.Combine(DataFolder, "traffic.json");
+    static readonly string ConfigPath = StoreApp.ConfigPath;
+    static readonly string TrafficPath = Path.Combine(StoreApp.DataFolder, "traffic.json");
     static readonly bool IsWindows11 = Environment.OSVersion.Version.Build >= 22000;
 
     readonly SystemStats _stats = new();
@@ -43,6 +40,7 @@ public partial class BarWindow
     async void StartWidgets()
     {
         Logo.Fill = Accent;
+        UpdateButton.Visibility = Show(!StoreApp.IsStore); // bản Store do Microsoft Store cập nhật
         LoadConfig();
         await UpdateGlass();
         for (int tick = 0; ; tick++)
@@ -327,7 +325,7 @@ public partial class BarWindow
         };
     }
 
-    void Island_RightClick(object s, MouseButtonEventArgs e)
+    async void Island_RightClick(object s, MouseButtonEventArgs e)
     {
         MenuItem Toggle(string text, Func<bool> get, Action<bool> set)
         {
@@ -335,13 +333,21 @@ public partial class BarWindow
             m.Click += (_, _) => { set(m.IsChecked); SaveConfig(); };
             return m;
         }
-        // Trạng thái nằm trong registry của Windows, không nằm trong config.json.
+        // Trạng thái do Windows giữ, không nằm trong config.json.
         var autostart = new MenuItem
         {
             Header = T("Tự chạy cùng Windows", "Start with Windows"),
-            IsCheckable = true, IsChecked = Autostart.IsEnabled(), StaysOpenOnClick = true,
+            IsCheckable = true, IsChecked = await Autostart.IsEnabledAsync(), StaysOpenOnClick = true,
         };
-        autostart.Click += (_, _) => Autostart.Set(autostart.IsChecked);
+        autostart.Click += async (_, _) =>
+        {
+            await Autostart.SetAsync(autostart.IsChecked);
+            bool now = await Autostart.IsEnabledAsync();
+            if (autostart.IsChecked && !now) // đã tắt trong Task Manager thì app không được tự bật lại
+                MessageBox.Show(T("Windows đang chặn. Hãy bật TaskbarDao trong Settings > Apps > Startup.",
+                    "Windows is blocking this. Turn on TaskbarDao in Settings > Apps > Startup."), "TaskbarDao");
+            autostart.IsChecked = now;
+        };
         var info = Assembly.GetExecutingAssembly();
         var version = info.GetName().Version!.ToString(3);
         var author = info.GetCustomAttribute<AssemblyCompanyAttribute>()!.Company;

@@ -32,6 +32,7 @@ public sealed class Config
     public string Language { get; set; } = "vi"; // "vi" hoặc "en"
     public string UpdateFolder { get; set; } = ""; // thư mục chứa bản mới
     public string UpdateRepo { get; set; } = DefaultRepo; // kho GitHub, dạng "chủ/tên-kho"
+    public bool ReplaceAccepted { get; set; } // bản Store: đã đồng ý cho ẩn taskbar gốc
     public bool ShowDownload { get; set; } = true;
     public bool ShowUpload { get; set; } = true;
     public bool ShowDailyDownload { get; set; } = true;

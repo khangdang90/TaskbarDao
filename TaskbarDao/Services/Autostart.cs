@@ -1,8 +1,12 @@
 using Microsoft.Win32;
+using Windows.ApplicationModel;
 
 namespace TaskbarDao.Services;
 
-/// <summary>Tự chạy khi đăng nhập Windows. Chỉ ghi cho tài khoản hiện tại, không cần quyền quản trị.</summary>
+/// <summary>
+/// Tự chạy khi đăng nhập Windows. Chỉ ghi cho tài khoản hiện tại, không cần quyền quản trị.
+/// Bản thường ghi vào registry; bản Store dùng StartupTask khai báo trong store/AppxManifest.xml.
+/// </summary>
 internal static class Autostart
 {
     const string Name = "TaskbarDao";
@@ -12,8 +16,19 @@ internal static class Autostart
 
     static string Command => $"\"{Environment.ProcessPath}\"";
 
+    public static async Task<bool> IsEnabledAsync() => StoreApp.IsStore
+        ? (await StartupTask.GetAsync(Name)).State is StartupTaskState.Enabled or StartupTaskState.EnabledByPolicy
+        : IsEnabled();
+
+    public static async Task SetAsync(bool on)
+    {
+        if (!StoreApp.IsStore) { Set(on); return; }
+        var task = await StartupTask.GetAsync(Name);
+        if (on) await task.RequestEnableAsync(); else task.Disable();
+    }
+
     /// <summary>Đang bật cho đúng file exe này. Chép exe sang chỗ khác thì phải bật lại.</summary>
-    public static bool IsEnabled()
+    static bool IsEnabled()
     {
         using var run = Registry.CurrentUser.OpenSubKey(RunKey);
         if (!string.Equals(run?.GetValue(Name) as string, Command, StringComparison.OrdinalIgnoreCase)) return false;
@@ -21,7 +36,7 @@ internal static class Autostart
         return approved?.GetValue(Name) is not byte[] { Length: > 0 } b || (b[0] & 1) == 0; // số lẻ = bị tắt
     }
 
-    public static void Set(bool on)
+    static void Set(bool on)
     {
         using var run = Registry.CurrentUser.CreateSubKey(RunKey);
         if (!on) { run.DeleteValue(Name, false); return; }

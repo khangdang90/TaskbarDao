@@ -15,8 +15,7 @@ internal static class NativeTaskbar
     static IntPtr Handle => Native.FindWindow("Shell_TrayWnd", null);
 
     // Có file này nghĩa là taskbar gốc đang bị app ẩn; nội dung là trạng thái trước khi ẩn.
-    static readonly string StatePath = Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "TaskbarDao", "taskbar-state.txt");
+    static readonly string StatePath = Path.Combine(StoreApp.DataFolder, "taskbar-state.txt");
 
     /// <summary>
     /// Ghi nhớ trạng thái gốc trước khi ẩn. File còn sót lại từ lần tắt máy đột ngột thì tin theo file,
@@ -26,7 +25,6 @@ internal static class NativeTaskbar
     {
         if (File.Exists(StatePath) && int.TryParse(File.ReadAllText(StatePath), out int saved)) return saved;
         int state = GetState();
-        Directory.CreateDirectory(Path.GetDirectoryName(StatePath)!);
         File.WriteAllText(StatePath, state.ToString());
         return state;
     }

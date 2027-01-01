@@ -1,0 +1,32 @@
+name: store
+on:
+  push:
+    branches: [master, store]
+    paths: ["TaskbarDao/**", "TaskbarDao.Tests/**", "store/**", ".github/workflows/store.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: store-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  store:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with: { dotnet-version: 10.0.x }
+      - run: dotnet test TaskbarDao.Tests -c Release
+      - run: dotnet publish TaskbarDao -c Release -p:PublishSingleFile=false -p:DebugType=none -o publish
+      - name: Đóng gói MSIX
+        shell: pwsh
+        run: ./store/build-msix.ps1
+      - uses: actions/upload-artifact@v4
+        with: { name: TaskbarDao-Store, path: dist/TaskbarDao-Store.msix }
+      - name: Cài và dùng thử gói
+        shell: pwsh
+        run: ./store/test-msix.ps1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: anh-thu, path: dist/screenshots }
