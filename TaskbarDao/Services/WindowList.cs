@@ -44,7 +44,7 @@ public static class WindowList
     public static void Close(IntPtr h) => Native.PostMessage(h, WmClose, IntPtr.Zero, IntPtr.Zero);
 
     /// <summary>
-    /// Đường dẫn để mở lại app: "shell:AppsFolder\..." với app Store, file .exe với app thường.
+    /// Đường dẫn để mở lại app: "shell:AppsFolder\..." với app Store và web app, file .exe với app thường.
     /// </summary>
     public static string? GetLaunchPath(IntPtr h)
     {
@@ -58,6 +58,9 @@ public static class WindowList
             if (GetApplicationUserModelId(process, ref n, id) == 0) return @"shell:AppsFolder\" + id;
             if (Native.Class(h) == "ApplicationFrameWindow")
                 return GetWindowAppId(h) is { } appId ? @"shell:AppsFolder\" + appId : null;
+            // Web app của Chrome, Edge, Cốc Cốc chạy chung một file .exe, chỉ khác nhau ở mã của cửa sổ.
+            if (GetWindowAppId(h) is { } webApp && webApp.Contains("._crx_") && GetName(@"shell:AppsFolder\" + webApp) != null)
+                return @"shell:AppsFolder\" + webApp;
             var path = new StringBuilder(1024);
             n = (uint)path.Capacity;
             return QueryFullProcessImageName(process, 0, path, ref n) ? path.ToString() : null;
@@ -121,6 +124,15 @@ public static class WindowList
         finally { Marshal.ReleaseComObject(factory); }
     }
 
+    /// <summary>Tên Windows hiện cho file hoặc app trong shell:AppsFolder; null nếu không có trên máy.</summary>
+    public static string? GetName(string path)
+    {
+        var iid = typeof(IShellItemImageFactory).GUID;
+        if (SHCreateItemFromParsingName(path, IntPtr.Zero, ref iid, out var item) != 0) return null;
+        try { return ((IShellItem)item).GetDisplayName(0, out var name) == 0 ? name : null; } // 0 = tên hiển thị
+        finally { Marshal.ReleaseComObject(item); }
+    }
+
     /// <summary>Chuyển HBITMAP 32-bit sang ảnh WPF mà vẫn giữ nền trong suốt.</summary>
     static BitmapSource? FromBitmap(IntPtr hbitmap)
     {
@@ -169,6 +181,14 @@ public static class WindowList
 
     [ComImport, Guid("bcc18b79-ba16-442f-80c4-8a59c30c463b"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
     interface IShellItemImageFactory { [PreserveSig] int GetImage(SIZE size, int flags, out IntPtr bitmap); }
+
+    [ComImport, Guid("43826d1e-e718-42ee-bc55-a1e261c37bfe"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+    interface IShellItem
+    {
+        [PreserveSig] int BindToHandler(IntPtr ctx, ref Guid handler, ref Guid iid, out IntPtr result);
+        [PreserveSig] int GetParent(out IntPtr parent);
+        [PreserveSig] int GetDisplayName(uint kind, [MarshalAs(UnmanagedType.LPWStr)] out string name);
+    }
 
     [ComImport, Guid("886D8EEB-8CF2-4446-8D02-CDBA1DBDCF99"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
     interface IPropertyStore

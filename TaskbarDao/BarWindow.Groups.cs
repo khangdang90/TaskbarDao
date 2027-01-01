@@ -19,10 +19,24 @@ public partial class BarWindow
         left.IsEnabled = i > 0;
         right.IsEnabled = i < _config.Groups.Count - 1;
         OpenMenu(s,
+            Entry(T("Ghim file hoặc shortcut…", "Pin a file or shortcut…"), () => PinFile(g)),
             Entry(T("Đổi tên…", "Rename…"), () => RenameGroup(g)),
             Entry(T("Thêm nhóm…", "Add group…"), AddGroup),
             new Separator(), left, right, new Separator(),
             Entry(T("Xóa nhóm", "Delete group"), () => DeleteGroup(g)));
+    }
+
+    /// <summary>Ghim thứ không có cửa sổ riêng để bấm chuột phải, ví dụ shortcut mở một trang web.</summary>
+    void PinFile(AppGroup g)
+    {
+        var dialog = new Microsoft.Win32.OpenFileDialog
+        {
+            Title = T("Chọn file hoặc shortcut để ghim", "Choose a file or shortcut to pin"),
+            InitialDirectory = Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory),
+            DereferenceLinks = false, // giữ chính shortcut, vì nó có icon và tham số riêng
+        };
+        if (dialog.ShowDialog(this) == true)
+            PinTo(g, dialog.FileName, System.IO.Path.GetFileNameWithoutExtension(dialog.FileName));
     }
 
     void RenameGroup(AppGroup g)

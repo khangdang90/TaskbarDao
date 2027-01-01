@@ -301,13 +301,15 @@ public partial class BarWindow
         var path = WindowList.GetLaunchPath(item.Handle);
         var pin = new MenuItem { Header = T("Ghim vào nhóm", "Pin to group"), IsEnabled = path != null && _config.Groups.Count > 0 };
         foreach (var g in _config.Groups)
-            pin.Items.Add(Entry(GroupName(g), () =>
-            {
-                if (g.Apps.Any(a => string.Equals(a.Path, path, StringComparison.OrdinalIgnoreCase))) return;
-                g.Apps.Add(new PinnedApp { Name = AppName(path!, item.Title), Path = path! });
-                SaveConfig();
-            }));
+            pin.Items.Add(Entry(GroupName(g), () => PinTo(g, path!, AppName(path!, item.Title))));
         OpenMenu(s, pin, new Separator(), Entry(T("Đóng cửa sổ", "Close window"), () => WindowList.Close(item.Handle)));
+    }
+
+    void PinTo(AppGroup g, string path, string name)
+    {
+        if (g.Apps.Any(a => string.Equals(a.Path, path, StringComparison.OrdinalIgnoreCase))) return;
+        g.Apps.Add(new PinnedApp { Name = name, Path = path });
+        SaveConfig();
     }
 
     static string AppName(string path, string title)
@@ -317,6 +319,7 @@ public partial class BarWindow
             var d = FileVersionInfo.GetVersionInfo(path).FileDescription;
             return string.IsNullOrWhiteSpace(d) ? Path.GetFileNameWithoutExtension(path) : d;
         }
+        if (WindowList.GetName(path) is { Length: > 0 } name) return name;
         return title.Split(" - ")[^1]; // "Tài liệu - Notepad" -> "Notepad"
     }
 
