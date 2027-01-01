@@ -1,4 +1,4 @@
-# TaskbarDao 1.2.1
+# TaskbarDao 1.2.2
 
 Taskbar 3 đảo nổi cho Windows 10/11. Tác giả: KHANGDANG.
 
@@ -12,8 +12,8 @@ Thoát: chuột phải vào nền đảo hoặc nút Start, chọn **Thoát, tr�
 
 | Muốn | Làm |
 |---|---|
-| Mở This PC (My Computer) | Bấm icon máy tính cạnh kính lúp. Nút này cố định, không gỡ được |
-| Mở Thùng rác | Bấm icon thùng rác cạnh nút This PC. Chuột phải để **Dọn sạch Thùng rác…**; Windows hỏi lại trước, xóa rồi thì **không lấy lại được** |
+| Mở ổ đĩa | Bấm nút `C:`, `D:`… cạnh kính lúp. Thanh hiện đúng các ổ đang có trên máy; cắm hoặc rút USB thì nút tự thêm, bớt sau vài giây. Rê chuột để xem tên ổ và dung lượng trống |
+| Mở Thùng rác | Bấm icon thùng rác cạnh các nút ổ đĩa. Chuột phải để **Dọn sạch Thùng rác…**; Windows hỏi lại trước, xóa rồi thì **không lấy lại được** |
 | Ghim app vào nhóm | Mở app, chuột phải vào icon của nó, chọn **Ghim vào nhóm** |
 | Mở hoặc bỏ ghim app | Bấm tên nhóm |
 | Đổi tên, thêm, xóa, chuyển chỗ nhóm | Chuột phải vào tên nhóm. Đã xóa hết nhóm thì chuột phải vào nền đảo, chọn **Thêm nhóm…** |

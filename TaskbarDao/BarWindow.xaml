@@ -60,7 +60,7 @@
       <ColumnDefinition Width="Auto"/>
     </Grid.ColumnDefinitions>
 
-    <!-- ĐẢO TRÁI: Start, tìm kiếm, desktop ảo, nhạc -->
+    <!-- ĐẢO TRÁI: Start, tìm kiếm, ổ đĩa, thùng rác, desktop ảo, nhạc -->
     <Border x:Name="LeftIsland" Style="{StaticResource Island}" MouseRightButtonUp="Island_RightClick">
       <StackPanel Orientation="Horizontal">
         <Button x:Name="StartButton" Style="{StaticResource Btn}" Click="Start_Click">
@@ -68,7 +68,7 @@
                 Data="M0,0 H7 V7 H0 Z M9,0 H16 V7 H9 Z M0,9 H7 V16 H0 Z M9,9 H16 V16 H9 Z"/>
         </Button>
         <Button x:Name="SearchButton" Style="{StaticResource GlyphBtn}" Click="Search_Click" Content="&#xE721;"/>
-        <Button x:Name="ThisPcButton" Style="{StaticResource GlyphBtn}" Click="ThisPc_Click" Content="&#xE977;"/>
+        <StackPanel x:Name="DriveButtons" Orientation="Horizontal"/>
         <Button x:Name="RecycleBinButton" Style="{StaticResource GlyphBtn}" Click="RecycleBin_Click" MouseRightButtonUp="RecycleBin_RightClick" Content="&#xE74D;"/>
         <StackPanel x:Name="Desktops" Orientation="Horizontal"/>
         <StackPanel x:Name="MediaPanel" Orientation="Horizontal" Visibility="Collapsed">

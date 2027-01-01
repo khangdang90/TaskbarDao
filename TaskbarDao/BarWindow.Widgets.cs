@@ -31,6 +31,7 @@ public partial class BarWindow
     readonly DailyTraffic _traffic = new(TrafficPath, DateOnly.FromDateTime(DateTime.Now));
     Config _config = new();
     (int, int)? _shownDesktops;
+    List<DriveEntry> _drives = [];
 
     bool English => _config.Language == "en";
 
@@ -55,6 +56,7 @@ public partial class BarWindow
             ShowNetwork(sample);
             ShowBattery();
             if (tick % 3 == 0) await UpdateGlass();
+            if (tick % 3 == 0) { _drives = await Task.Run(Drives.Get); ShowDrives(); }
             if (tick % 3 == 0) ShowWifi(await Task.Run(Network.Get));
             if (SyncForeground()) RefreshWindows(); // phòng khi lỡ mất sự kiện
             RefreshIcons();
@@ -138,6 +140,26 @@ public partial class BarWindow
             Entry(T("Mở lịch và thông báo", "Open calendar and notifications"), () => Native.PressKeys(VkWin, IsWindows11 ? VkN : VkA)));
     }
 
+    void ShowDrives()
+    {
+        // Chỉ dựng lại nút khi thêm hoặc bớt ổ; còn lại chỉ cập nhật dung lượng trong chú thích.
+        if (!DriveButtons.Children.Cast<Button>().Select(b => (string)b.Tag).SequenceEqual(_drives.Select(d => d.Letter)))
+        {
+            DriveButtons.Children.Clear();
+            foreach (var d in _drives)
+            {
+                var content = new StackPanel(); // chữ ổ nằm dưới icon cho hẹp
+                content.Children.Add(new TextBlock { Text = "\uEDA2", FontFamily = (FontFamily)FindResource("Glyphs"), FontSize = 15, HorizontalAlignment = HorizontalAlignment.Center });
+                content.Children.Add(new TextBlock { Text = d.Letter, FontSize = 11, Margin = new Thickness(0, -2, 0, 0), HorizontalAlignment = HorizontalAlignment.Center });
+                var b = new Button { Style = (Style)FindResource("Btn"), Content = content, Tag = d.Letter };
+                b.Click += (_, _) => Launch("explorer.exe", d.Letter + "\\");
+                DriveButtons.Children.Add(b);
+            }
+        }
+        foreach (var (b, d) in DriveButtons.Children.Cast<Button>().Zip(_drives))
+            SetTip(b, $"{d.Letter} {d.Label}".TrimEnd() + (d.FreeBytes is { } free ? T(" · còn trống ", " · free ") + DailyTraffic.Format(free) : ""));
+    }
+
     void ShowDesktops()
     {
         var now = VirtualDesktops.Get();
@@ -178,7 +200,6 @@ public partial class BarWindow
         _searchClickUntil = Environment.TickCount64 + 2000;
         Native.PressKeys(VkWin, VkS);
     }
-    void ThisPc_Click(object s, RoutedEventArgs e) => Launch("explorer.exe", "shell:MyComputerFolder");
     void RecycleBin_Click(object s, RoutedEventArgs e) => Launch("explorer.exe", "shell:RecycleBinFolder");
     void RecycleBin_RightClick(object s, MouseButtonEventArgs e)
     {
@@ -397,7 +418,7 @@ public partial class BarWindow
         void Tip(FrameworkElement e, string vi, string en) => SetTip(e, T(vi, en));
         Tip(StartButton, "Start", "Start");
         Tip(SearchButton, "Tìm kiếm", "Search");
-        Tip(ThisPcButton, "This PC (My Computer)", "This PC (My Computer)");
+        ShowDrives();
         Tip(RecycleBinButton, "Thùng rác. Chuột phải: dọn sạch", "Recycle Bin. Right-click: empty");
         Tip(PrevButton, "Bài trước", "Previous track");
         Tip(PlayButton, "Phát / dừng", "Play / pause");

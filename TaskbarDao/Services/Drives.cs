@@ -1,0 +1,23 @@
+using System.IO;
+
+namespace TaskbarDao.Services;
+
+/// <summary>Một ổ đĩa. FreeBytes là null với ổ mạng, vì hỏi ổ mạng đang mất kết nối có thể chờ rất lâu.</summary>
+public record DriveEntry(string Letter, string Label, long? FreeBytes);
+
+public static class Drives
+{
+    /// <summary>Các ổ đang dùng được. Bỏ khe thẻ nhớ và ổ đĩa quang đang trống.</summary>
+    public static List<DriveEntry> Get()
+    {
+        var found = new List<DriveEntry>();
+        foreach (var d in DriveInfo.GetDrives())
+        {
+            var letter = d.Name.TrimEnd('\\');
+            if (d.DriveType == DriveType.Network) { found.Add(new(letter, "", null)); continue; }
+            try { if (d.IsReady) found.Add(new(letter, d.VolumeLabel, d.AvailableFreeSpace)); }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException) { } // vừa rút ra, hoặc ổ đang khóa
+        }
+        return found;
+    }
+}
