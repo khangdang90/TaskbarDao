@@ -57,6 +57,7 @@ public partial class BarWindow
             if (tick % 3 == 0) await UpdateGlass();
             if (tick % 3 == 0) ShowWifi(await Task.Run(Network.Get));
             if (SyncForeground()) RefreshWindows(); // phòng khi lỡ mất sự kiện
+            RefreshIcons();
             ShowClocks();
             ShowDesktops();
             ShowMedia(await _media.GetAsync());

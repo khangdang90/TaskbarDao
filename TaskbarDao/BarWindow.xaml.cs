@@ -142,13 +142,29 @@ public partial class BarWindow : Window
         foreach (var h in current)
         {
             var item = _windows.FirstOrDefault(x => x.Handle == h);
-            if (item == null) _windows.Add(item = new WindowItem(h, WindowList.GetIcon(h)));
+            if (item == null)
+            {
+                var icon = WindowList.GetIconHandle(h);
+                _windows.Add(item = new WindowItem(h) { IconHandle = icon, Icon = WindowList.GetIcon(h, icon) });
+            }
             item.Title = Native.Text(h);
             bool active = h == _foreground && !Native.IsIconic(h);
             if (active && !item.IsActive) // nhiều cửa sổ quá thì cuộn tới cái đang dùng
                 Dispatcher.BeginInvoke(DispatcherPriority.Loaded, () =>
                     (WindowItems.ItemContainerGenerator.ContainerFromItem(item) as FrameworkElement)?.BringIntoView());
             item.IsActive = active;
+        }
+    }
+
+    /// <summary>App có thể đổi icon sau khi mở: web app của Chrome mở ra với icon trống rồi mới có icon thật.</summary>
+    void RefreshIcons()
+    {
+        foreach (var item in _windows)
+        {
+            var icon = WindowList.GetIconHandle(item.Handle);
+            if (icon == item.IconHandle || WindowList.GetIcon(item.Handle, icon) is not { } image) continue;
+            item.IconHandle = icon;
+            item.Icon = image;
         }
     }
 

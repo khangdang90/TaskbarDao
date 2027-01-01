@@ -8,7 +8,7 @@ using System.Windows.Media.Imaging;
 namespace TaskbarDao.Services;
 
 /// <summary>Liệt kê cửa sổ giống Alt+Tab, lấy icon và đường dẫn app.</summary>
-internal static class WindowList
+public static class WindowList
 {
     const int WmGetIcon = 0x7F, WmClose = 0x10, SwMinimize = 6, SwRestore = 9;
     const int DwmaCloaked = 14;
@@ -65,20 +65,35 @@ internal static class WindowList
         finally { CloseHandle(process); }
     }
 
-    public static ImageSource? GetIcon(IntPtr h)
+    /// <summary>Icon (HICON) cửa sổ đang dùng, Zero nếu không có.</summary>
+    public static IntPtr GetIconHandle(IntPtr h)
+    {
+        foreach (int kind in new[] { 1, 2, 0 }) // lớn, nhỏ (hệ thống), nhỏ
+        {
+            Native.SendMessageTimeout(h, WmGetIcon, kind, IntPtr.Zero, 2, 50, out var icon);
+            if (icon != IntPtr.Zero) return icon;
+        }
+        return Native.GetClassLongPtr(h, -14);
+    }
+
+    public static ImageSource? GetIcon(IntPtr h, IntPtr icon)
     {
         // App Store: cửa sổ không giữ icon riêng nên lấy theo gói.
         var launch = GetLaunchPath(h);
         if (launch?.StartsWith("shell:") == true && GetIcon(launch) is { } packaged) return packaged;
 
-        foreach (int kind in new[] { 1, 2, 0 }) // lớn, nhỏ (hệ thống), nhỏ
-        {
-            Native.SendMessageTimeout(h, WmGetIcon, kind, IntPtr.Zero, 2, 50, out var icon);
-            if (icon != IntPtr.Zero) return FromIcon(icon);
-        }
-        var classIcon = Native.GetClassLongPtr(h, -14);
-        if (classIcon != IntPtr.Zero) return FromIcon(classIcon);
+        if (icon != IntPtr.Zero && FromIcon(icon) is { } own && !IsBlank(own)) return own;
         return launch == null ? null : GetIcon(launch);
+    }
+
+    /// <summary>Ảnh trong suốt hoàn toàn, tức là nhìn vào không thấy gì.</summary>
+    public static bool IsBlank(BitmapSource image)
+    {
+        var bgra = new FormatConvertedBitmap(image, PixelFormats.Bgra32, null, 0);
+        var px = new byte[bgra.PixelWidth * bgra.PixelHeight * 4];
+        bgra.CopyPixels(px, bgra.PixelWidth * 4, 0);
+        for (int i = 3; i < px.Length; i += 4) if (px[i] != 0) return false;
+        return true;
     }
 
     static BitmapSource? FromIcon(IntPtr icon)

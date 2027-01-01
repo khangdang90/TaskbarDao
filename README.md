@@ -1,4 +1,4 @@
-# TaskbarDao 1.2.0
+# TaskbarDao 1.2.1
 
 Taskbar 3 đảo nổi cho Windows 10/11. Tác giả: KHANGDANG.
 

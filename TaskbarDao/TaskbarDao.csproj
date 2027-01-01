@@ -15,7 +15,7 @@
     <!-- Dọn bộ nhớ sớm: app nhỏ, không cần vùng đệm lớn theo số nhân CPU -->
     <ConcurrentGarbageCollection>false</ConcurrentGarbageCollection>
     <NoWarn>$(NoWarn);WFO0003</NoWarn>
-    <Version>1.2.0</Version>
+    <Version>1.2.1</Version>
     <Authors>KHANGDANG</Authors>
     <Company>KHANGDANG</Company>
     <Copyright>© 2026 KHANGDANG</Copyright>
