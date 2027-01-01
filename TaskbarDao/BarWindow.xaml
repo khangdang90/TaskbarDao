@@ -53,7 +53,7 @@
     </Style>
   </Window.Resources>
 
-  <Grid Margin="8,2,8,8">
+  <Grid Margin="8,5">
     <Grid.ColumnDefinitions>
       <ColumnDefinition Width="Auto"/>
       <ColumnDefinition Width="*"/>
