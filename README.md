@@ -87,4 +87,4 @@ dotnet publish TaskbarDao -c Release -o dist
 
 ## Giấy phép
 
-MIT, xem file [LICENSE](LICENSE).
+MIT, xem file [LICENSE](LICENSE). Phần của bên thứ ba: xem [NOTICE.md](NOTICE.md).
