@@ -35,6 +35,11 @@ function Find($type, $like) {
     }
 }
 function Press($e) { $e.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke() }
+function LeftClick($e) {
+    $r = $e.Current.BoundingRectangle
+    [Win.Api]::SetCursorPos($r.X + $r.Width / 2, $r.Y + $r.Height / 2) | Out-Null; Start-Sleep -Milliseconds 300
+    [Win.Api]::mouse_event(2, 0, 0, 0, 0); [Win.Api]::mouse_event(4, 0, 0, 0, 0); Start-Sleep -Milliseconds 800
+}
 function RightClick($e) {
     $r = $e.Current.BoundingRectangle
     [Win.Api]::SetCursorPos($r.X + $r.Width / 2, $r.Y + $r.Height / 2) | Out-Null; Start-Sleep -Milliseconds 300
@@ -85,8 +90,12 @@ $state = "HKCU:\Software\Classes\Local Settings\Software\Microsoft\Windows\Curre
 RightClick (Find Button "Start")
 $item = WaitFor 5 { Find MenuItem "Start with Windows" }
 Shot "3-menu"
-if ($item) { $item.GetCurrentPattern([Windows.Automation.TogglePattern]::Pattern).Toggle() }
+if ($item) { LeftClick $item } # lệnh Toggle của UI Automation chỉ đổi dấu tích, không tạo cú bấm
 Check ($item -and (WaitFor 5 { (Get-ItemProperty $state -ErrorAction Ignore).State -eq 2 })) "bật được tự chạy cùng Windows"
+Shot "3b-da-bat"
+$item = Find MenuItem "Start with Windows"
+if ($item) { LeftClick $item }
+Check ($item -and (WaitFor 5 { (Get-ItemProperty $state -ErrorAction Ignore).State -ne 2 })) "tắt được tự chạy cùng Windows"
 [System.Windows.Forms.SendKeys]::SendWait("{ESC}"); Start-Sleep 1
 
 # 3. Dọn rác: file cũ phải mất, file mới phải còn
