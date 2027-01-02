@@ -59,7 +59,7 @@ public static class WindowList
             if (Native.Class(h) == "ApplicationFrameWindow")
                 return GetWindowAppId(h) is { } appId ? @"shell:AppsFolder\" + appId : null;
             // Web app của Chrome, Edge, Cốc Cốc chạy chung một file .exe, chỉ khác nhau ở mã của cửa sổ.
-            if (GetWindowAppId(h) is { } webApp && webApp.Contains("._crx_") && GetName(@"shell:AppsFolder\" + webApp) != null)
+            if (GetWindowAppId(h) is { } webApp && IsWebAppId(webApp) && GetName(@"shell:AppsFolder\" + webApp) != null)
                 return @"shell:AppsFolder\" + webApp;
             var path = new StringBuilder(1024);
             n = (uint)path.Capacity;
@@ -67,6 +67,9 @@ public static class WindowList
         }
         finally { CloseHandle(process); }
     }
+
+    /// <summary>Mã riêng của web app: có "._crx_" nếu cài từ trình duyệt, dạng "gói!app" nếu cài từ Store (như Facebook).</summary>
+    public static bool IsWebAppId(string id) => id.Contains("._crx_") || id.Contains('!');
 
     /// <summary>Icon (HICON) cửa sổ đang dùng, Zero nếu không có.</summary>
     public static IntPtr GetIconHandle(IntPtr h)
